@@ -1,0 +1,12 @@
+bin/
+obj/
+*.binlog
+dist/
+runs/
+.DS_Store
+
+# Reqnroll writes the code of a feature next to it.
+*.feature.cs
+
+# Paths of this machine, see Directory.Build.props.
+Local.props

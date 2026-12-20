@@ -1,0 +1,21 @@
+<Project>
+  <!-- Plugins: the game's references and the mods they depend on. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" Condition="'$(RootBuildProps)' != 'true'" />
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <OutputPath>bin</OutputPath>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="ShaderLoader.Core" HintPath="$(ShaderLoaderDist)/ShaderLoader.Core.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'MultiSun.Edits'">
+    <PackageReference Include="BepInEx.Core" Version="5.4.17" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="2022.3.53" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="DysonSphereProgram.GameLibs" Version="0.10.35.29659-r.0" IncludeAssets="compile" PrivateAssets="all" />
+    <Reference Include="ShaderLoader" HintPath="$(ShaderLoaderDist)/ShaderLoader.dll" Private="false" />
+    <Reference Include="TitanWorlds" HintPath="$(TitanWorldsDist)/TitanWorlds.dll" Private="false" />
+  </ItemGroup>
+</Project>

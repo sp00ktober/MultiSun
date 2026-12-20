@@ -1,0 +1,31 @@
+<Project>
+  <!-- Where the game and the mods this one builds against are: -p:<name>=, the environment, or Local.props (git-ignored). -->
+  <Import Project="Local.props" Condition="Exists('$(MSBuildThisFileDirectory)Local.props')" />
+  <PropertyGroup>
+    <RootBuildProps>true</RootBuildProps> <!-- imported: src/Directory.Build.props does it unless the importing project did -->
+  </PropertyGroup>
+  <PropertyGroup>
+    <TitanWorldsDist Condition="'$(TitanWorldsDist)' == ''">$(MSBuildThisFileDirectory)../TitanWorlds/dist/TitanWorlds</TitanWorldsDist>
+    <ShaderLoaderDist Condition="'$(ShaderLoaderDist)' == ''">$(MSBuildThisFileDirectory)../shaderloader/dist/ShaderLoader</ShaderLoaderDist>
+    <Managed>$(GameDir)/DSPGAME_Data/Managed</Managed>
+    <NebulaDir Condition="'$(NebulaDir)' == ''">$(GameDir)/BepInEx/plugins/nebula-NebulaMultiplayerMod</NebulaDir>
+    <NebulaApiDir Condition="'$(NebulaApiDir)' == ''">$(GameDir)/BepInEx/plugins/nebula-NebulaMultiplayerModApi</NebulaApiDir>
+  </PropertyGroup>
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <!-- Analyzers; what they report is in .editorconfig, and scripts/lint.sh turns it into errors. -->
+  <PropertyGroup>
+    <AnalysisLevel>10.0-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <CopyDocumentationFileToOutputDirectory>false</CopyDocumentationFileToOutputDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Analyzers" Version="1.0.8" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Analyzers" Version="5.1.0" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

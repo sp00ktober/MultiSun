@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The edits of the game's shaders, as ShaderLoader.Core runs them: no UnityEngine, so ShaderLoader.Cli can run them outside the game. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Suns.cginc" LogicalName="Suns.cginc" />
+  </ItemGroup>
+</Project>

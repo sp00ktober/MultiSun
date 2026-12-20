@@ -1,0 +1,37 @@
+[config]
+schemaVersion = "0.0.1"
+
+[package]
+namespace = "sp00ktober"
+name = "MultiSun"
+description = "Several real suns in a Dyson Sphere Program star system: each with its own light, Dyson sphere and Dark Fog hives. Needs Titan Worlds and ShaderLoader; Nebula is optional."
+websiteUrl = "https://github.com/sp00ktober/MultiSun"
+containsNsfwContent = false
+
+[package.dependencies]
+xiaoye97-BepInEx = "5.4.17"
+sp00ktober-ShaderLoader = "0.2.0"
+# Raise to the Titan Worlds release that lets a mod provide the suns (after 1.1.3) before the upload.
+TomSunSoya-TitanWorlds = "1.1.3"
+
+[build]
+icon = "./icon.png"
+readme = "./README.md"
+outdir = "./dist/package"
+
+[[build.copy]]
+source = "./dist/MultiSun"
+target = "./plugins"
+
+[[build.copy]]
+source = "./LICENSE"
+target = "./"
+
+[[build.copy]]
+source = "./CHANGELOG.md"
+target = "./"
+
+[publish]
+repository = "https://thunderstore.io"
+communities = ["dyson-sphere-program"]
+categories = ["dyson", "environment", "nebula-compatible"]

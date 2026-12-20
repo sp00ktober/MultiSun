@@ -1,0 +1,11 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Project Path="src/MultiSun.Edits/MultiSun.Edits.csproj" />
+  <Project Path="src/MultiSun.Nebula/MultiSun.Nebula.csproj" />
+  <Project Path="src/MultiSun.NebulaProbe/MultiSun.NebulaProbe.csproj" />
+  <Project Path="src/MultiSun/MultiSun.csproj" />
+  <Project Path="tests/MultiSun.Tests/MultiSun.Tests.csproj" />
+</Solution>

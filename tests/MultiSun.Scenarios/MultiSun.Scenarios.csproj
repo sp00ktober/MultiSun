@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Multiplayer scenarios of MultiSun on real game instances, in Nebula's scenario runner. Needs a Nebula checkout, so it is not in MultiSun.slnx. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+    <PackageReference Include="Reqnroll.MSTest" Version="3.3.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(NebulaScenariosDir)/NebulaScenarios/NebulaScenarios.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Fixtures/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- StepBindingTests reads the features where they are: a copy in bin/ would be generated into tests too. -->
+    <AssemblyMetadata Include="FeaturesDir" Value="$(MSBuildProjectDirectory)/Features" />
+  </ItemGroup>
+</Project>

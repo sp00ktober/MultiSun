@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BepInExPluginGuid>dsp.multisun</BepInExPluginGuid>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MultiSun.Edits/MultiSun.Edits.csproj" />
+    <!-- FriendAssemblies: set by whoever builds test plugins outside this repository. -->
+    <InternalsVisibleTo Include="MultiSun.Nebula;MultiSun.NebulaProbe;MultiSun.Tests;$(FriendAssemblies)" />
+  </ItemGroup>
+</Project>

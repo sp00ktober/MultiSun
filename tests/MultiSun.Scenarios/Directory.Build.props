@@ -1,0 +1,7 @@
+<Project>
+  <!-- Where Nebula's scenario runner is: a Nebula checkout with NebulaScenarios (-p:NebulaScenariosDir=, the environment, or Local.props). -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <NebulaScenariosDir Condition="'$(NebulaScenariosDir)' == ''">$(MSBuildThisFileDirectory)../../../nebula/NebulaScenarios</NebulaScenariosDir>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,26 @@
+<Project Sdk="MSTest.Sdk/3.6.4">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn> <!-- the Nebula assemblies bring their own System.IO.Pipelines -->
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MultiSun.Edits/MultiSun.Edits.csproj" />
+    <Reference Include="ShaderLoader.Core" HintPath="$(ShaderLoaderDist)/ShaderLoader.Core.dll" />
+    <ProjectReference Include="../../src/MultiSun/MultiSun.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <Reference Include="MultiSun" HintPath="../../src/MultiSun/bin/MultiSun.dll" />
+    <ProjectReference Include="../../src/MultiSun.Nebula/MultiSun.Nebula.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <Reference Include="MultiSun.Nebula" HintPath="../../src/MultiSun.Nebula/bin/MultiSun.Nebula.dll" />
+    <!-- Nebula as installed in the game: Nebula's own types and IL are what the Nebula sites are checked against. -->
+    <Reference Include="BepInEx" HintPath="$(GameDir)/BepInEx/core/BepInEx.dll" />
+    <Reference Include="NebulaAPI" HintPath="$(NebulaApiDir)/NebulaAPI.dll" />
+    <Reference Include="NebulaModel" HintPath="$(NebulaDir)/NebulaModel.dll" />
+    <Reference Include="NebulaNetwork" HintPath="$(NebulaDir)/NebulaNetwork.dll" />
+    <Reference Include="NebulaPatcher" HintPath="$(NebulaDir)/NebulaPatcher.dll" />
+    <Reference Include="NebulaWorld" HintPath="$(NebulaDir)/NebulaWorld.dll" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)/Assembly-CSharp.dll" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)/UnityEngine.dll" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)/UnityEngine.CoreModule.dll" />
+    <PackageReference Include="HarmonyX" Version="2.5.5" />
+    <Reference Include="TitanWorlds" HintPath="$(TitanWorldsDist)/TitanWorlds.dll" />
+  </ItemGroup>
+</Project>

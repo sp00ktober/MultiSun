@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Test-only: what the Nebula scenarios ask of a peer (see Probe). A release leaves it out. -->
+  <PropertyGroup>
+    <BepInExPluginGuid>dsp.multisun.nebula.probe</BepInExPluginGuid>
+    <BepInExPluginName>MultiSun Nebula probe</BepInExPluginName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MultiSun.Nebula/MultiSun.Nebula.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- MultiSun's Nebula sync: a plugin of its own, so the core loads without Nebula (its hard dependency keeps BepInEx from loading this assembly). -->
+  <PropertyGroup>
+    <BepInExPluginGuid>dsp.multisun.nebula</BepInExPluginGuid>
+    <BepInExPluginName>MultiSun Nebula</BepInExPluginName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MultiSun/MultiSun.csproj" />
+    <Reference Include="NebulaAPI" HintPath="$(NebulaApiDir)/NebulaAPI.dll" Private="false" />
+    <Reference Include="NebulaModel" HintPath="$(NebulaDir)/NebulaModel.dll" Private="false" />
+    <Reference Include="NebulaWorld" HintPath="$(NebulaDir)/NebulaWorld.dll" Private="false" />
+    <InternalsVisibleTo Include="MultiSun.NebulaProbe;MultiSun.Tests" />
+  </ItemGroup>
+</Project>
