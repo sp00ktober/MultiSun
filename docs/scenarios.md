@@ -11,9 +11,10 @@ come from Nebula's `NebulaScenarios`, those that read MultiSun's state are in `S
 | MS03 | `central-binary`, Dark Fog | The host starts the game from Titan Worlds' panel inside Nebula's lobby; the start succeeded and a client joins. Same galaxy on every peer. |
 | MS04 | `wide-binary`: two suns, Dark Fog | Spheres, hives, launches, ejector orbits and silo targets of every sun on both peers (below). |
 | MS05 | `triple-wide`: three suns, Dark Fog of density 3 | Spheres, launchers and hives of a three-sun system (below). |
+| MS06 | `quad-wide`: four suns, a neutron star and a black hole among them, Dark Fog of density 3 | The long one: ten minutes with launchers for every sun, then the client leaves, the host saves and hosts that save, and the client comes back. Spheres, hives and targets agree before and after. |
 
 MS01 to MS03 run with MultiSun and MultiSun.Nebula loaded in a game where MultiSun adds no suns, and check that joining a
-Titan Worlds game still works. MS04 and MS05 are about the suns.
+Titan Worlds game still works. MS04 to MS06 are about the suns.
 
 ## MS04
 The host plays a new game with two suns, rigs a sphere with sails for every sun of the birth system, builds a loaded ejector

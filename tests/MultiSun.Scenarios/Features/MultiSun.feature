@@ -109,3 +109,35 @@ Feature: MultiSun
     And every peer's report "end" has hives at every sun
     And all peers agree
     And no peer logged an error
+
+  # The long one: ten minutes of launches to four suns, one a neutron star and one a black hole, with hives at every sun. Then the
+  # client leaves, the host saves and hosts that save, and the client comes back.
+  Scenario: MS06 a four-sun game runs on, is saved and hosted again
+    Given the host plays a new TitanWorlds game from the profile "quad-wide" with Dark Fog of density 3
+    And the host switches the test power on
+    And the host designs the sphere of every sun of the birth system
+    And the host builds a loaded ejector and silo for every sun
+    And the host saves the game as "ms06"
+    And the host hosts the saved game "ms06"
+    When client A joins
+    And the peers wait 600 seconds
+    And every peer reports its suns as "long"
+    And every peer takes a screenshot named "ms06-long"
+    Then every peer's report "long" has 4 suns with a sphere each and hives on some
+    And every peer's report "long" has hives at every sun
+    And every peer's report "long" has its suns within 200 units of the kinematics at its tick
+    And the peers' reports "long" agree on spheres, hives, silos and ejectors
+    And every peer's spheres have the same shape
+    When client A leaves
+    Given the host saves the game as "ms06-later"
+    And the host hosts the saved game "ms06-later"
+    When client A rejoins
+    And the peers wait 30 seconds
+    And every peer reports its suns as "again"
+    And every peer takes a screenshot named "ms06-again"
+    Then every peer's report "again" has 4 suns with a sphere each and hives on some
+    And every peer's report "again" has its suns within 200 units of the kinematics at its tick
+    And the peers' reports "again" agree on spheres, hives, silos and ejectors
+    And every peer's spheres have the same shape
+    And all peers agree
+    And no peer logged an error
