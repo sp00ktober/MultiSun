@@ -34,10 +34,11 @@ Worlds makes them.
   pass over the terrain per extra sun.
 
 ## Multiplayer
-Nebula is optional. `MultiSun.Nebula` loads only with it. The host and every client need the same MultiSun version, Titan
-Worlds and the same settings; MultiSun.Nebula compares the MultiSun versions of host and client. A client loads the
-spheres of every sun of its system, and rocket and sail launches, ejector orbits and silo targets reach the other peers.
-Nebula's own Dark Fog code is adapted where it names a hive's star.
+Nebula is optional. `MultiSun.Nebula` loads only with it (without Nebula, BepInEx logs that it could not load:
+expected). The host and every client need the same MultiSun version, Titan Worlds and the same settings; MultiSun.Nebula
+compares the MultiSun versions of host and client. A client loads the spheres of every sun of its system, and rocket and
+sail launches, ejector orbits and silo targets reach the other peers. Nebula's own Dark Fog code is adapted where it
+names a hive's star.
 
 ## Save games
 MultiSun keeps which sun each silo shoots at in a file beside the save, `<save>.dsv.msdyson` (text, one line per silo).
