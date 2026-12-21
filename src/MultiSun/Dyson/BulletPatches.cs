@@ -18,6 +18,8 @@ internal static class BulletPatches
 
     internal static void Reset() => LastPositions.Clear();
 
+    internal static int Tracked => LastPositions.Count;
+
     [HarmonyPatch(typeof(GalaxyData), nameof(GalaxyData.GameTick))]
     [HarmonyPostfix]
     [HarmonyPriority(Priority.Low)] // after the suns have moved

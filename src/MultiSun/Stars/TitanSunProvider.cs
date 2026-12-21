@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MultiSun.DarkFog;
 using MultiSun.Suns;
 using TitanWorlds.Api;
 
@@ -37,6 +36,5 @@ internal sealed class TitanSunProvider : ISunProvider
     {
         SunRegistry.Release(galaxy);
         SunMotion.Reset();
-        OrbitMotion.Reset();
     }
 }

@@ -10,6 +10,8 @@ internal static class OrbitMotion
 
     internal static void Reset() => Owners.Clear();
 
+    internal static int Count => Owners.Count;
+
     internal static void Register(StarData sun)
     {
         foreach (var orbit in sun.hiveAstroOrbits)

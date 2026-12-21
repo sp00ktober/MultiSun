@@ -33,6 +33,15 @@ internal static class ReceiverSnapshots
             ByPlanet.Clear();
     }
 
+    internal static int Count
+    {
+        get
+        {
+            lock (Lock)
+                return ByPlanet.Count;
+        }
+    }
+
     // The frame of the planet's tick, built when missing; null for planets of ordinary stars.
     public static ReceiverSnapshot GetOrBuild(PlanetFactory factory)
     {

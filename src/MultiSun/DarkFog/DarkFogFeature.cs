@@ -7,9 +7,25 @@ namespace MultiSun.DarkFog;
 // "the hive's star is the system" reads go through SystemHives (SystemHivePatches).
 internal static class DarkFogFeature
 {
+    internal static void Subscribe()
+    {
+        SunRegistry.Filled -= OnFilled;
+        SunRegistry.Released -= OrbitMotion.Reset;
+        SunRegistry.Filled += OnFilled;
+        SunRegistry.Released += OrbitMotion.Reset; // a world without wide hosts gets no Filled
+    }
+
+    internal static void Unsubscribe()
+    {
+        SunRegistry.Filled -= OnFilled;
+        SunRegistry.Released -= OrbitMotion.Reset;
+    }
+
+    private static void OnFilled(GalaxyData _) => HivePlanning.OnFilled();
+
     internal static void Install(Harmony harmony)
     {
-        SunRegistry.Filled += _ => HivePlanning.OnFilled();
+        Subscribe();
         PatchInstaller.Install(harmony, Plugin.Log, typeof(NativeTraits), typeof(OrbitPatches));
         SystemHivePatches.Install(harmony);
     }
