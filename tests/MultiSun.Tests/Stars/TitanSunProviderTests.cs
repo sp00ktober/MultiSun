@@ -77,6 +77,21 @@ public class TitanSunProviderTests
     }
 
     [TestMethod]
+    public void SourceMemberKLandsAtFirstSunSlotPlusK()
+    {
+        var spans = _provider.CreateSuns(_galaxy, new[] { 2, 4 });
+        foreach (var span in spans)
+        {
+            var members = _source.Systems.First(system => system.Host.id == span.HostStarId).Members;
+            for (var k = 0; k < members.Count; k++)
+            {
+                Check.AreSame(members[k], _galaxy.stars[span.FirstSunStarId - 1 + k]);
+                Check.AreEqual(span.FirstSunStarId + k, members[k].id);
+            }
+        }
+    }
+
+    [TestMethod]
     public void ReverseOrderChangesTheSpans()
     {
         TestOverrides.ReverseSystemOrder = true;
