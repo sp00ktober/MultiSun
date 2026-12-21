@@ -36,7 +36,7 @@ Folders of `src/MultiSun`:
 
 ## The registry
 `SunRegistry` is the one place that knows which suns form a system. `Stars` fills it on the main thread while a galaxy is
-generated or loaded (`UniverseGen.CreateGalaxy`, after Titan Worlds); everything else only reads it, worker threads
+generated or loaded (Titan Worlds calls `TitanSunProvider` at the end of its `CreateGalaxy`); everything else only reads it, worker threads
 included. `SunRegistry.Filled` is raised once the suns are in `galaxy.stars`, still inside `CreateGalaxy`: features that
 plan per sun (the hives) do it there, before the game builds anything from the stars. The registry holds a galaxy only
 until `GalaxyData.Free`, and only for the galaxy it was filled for: the new-game preview galaxy gets no suns and the star
@@ -45,8 +45,8 @@ after it is emptied and never for another galaxy; what keeps game objects of the
 
 A system has two to four suns (`SunRegistry.MaxSuns`, the same number as Titan Worlds' `MasterDesign.MaxStars`). The suns
 get the galaxy indices after the generated stars, systems in the order of their host ids, the same on every run and every
-peer. The astro table is grown to match. At most 1024 stars fit (the sector view's table); systems past that stay as
-Titan Worlds draws them.
+peer. The astro table is grown to match. At most 1024 stars fit (the sector view's table); a galaxy that needs more fails
+the generation, as does any other append failure.
 
 A sun is a star with no planets. Where the game reads the planets, the planet count or the id of "the star" of a hive or a
 sphere, the read goes to the host (`HostReads`, `SunRegistry.HostOf`). Where it reads a star's position, the sun's own is

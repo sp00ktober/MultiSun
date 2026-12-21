@@ -6,9 +6,9 @@ namespace MultiSun.Suns;
 // later). Stars reads it once per galaxy and then every tick.
 public interface ISunSource
 {
-    // The systems of a galaxy that TitanWorlds has just generated and checked whose members become suns, with the
-    // members as the source made them: StarData outside galaxy.stars, primary first.
-    IReadOnlyList<SourceSystem> WideSystems(GalaxyData galaxy);
+    // The systems of these hosts (star ids) of a galaxy that TitanWorlds has just generated and checked, whose members
+    // become suns, with the members as the source made them: StarData outside galaxy.stars, primary first.
+    IReadOnlyList<SourceSystem> WideSystems(GalaxyData galaxy, IReadOnlyList<int> hostIds);
 
     // Each member's universe position at tick, in member order. A pure function of the tick, so every peer agrees.
     void Positions(StarData host, long tick, VectorLF3[] positions);

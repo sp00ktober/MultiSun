@@ -85,12 +85,12 @@ public class HivePlanningTests
     }
 
     [TestMethod]
-    public void FailureLeavesEverySunWithoutHives()
+    public void FailureFailsTheAppend()
     {
         string logged = null;
         HivePlanning.LogError = message => logged = message;
         HivePlanning.BuildOrbits = _ => throw new InvalidOperationException("boom");
-        HivePlanning.OnFilled();
+        Check.ThrowsException<InvalidOperationException>(HivePlanning.OnFilled);
         Check.AreEqual((0, 0, 0, 0), (_primary.initialHiveCount, _primary.maxHiveCount, _companion.initialHiveCount, _companion.maxHiveCount));
         StringAssert.Contains(logged, "boom");
     }

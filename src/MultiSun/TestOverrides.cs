@@ -15,6 +15,9 @@ internal static class TestOverrides
     // The per-frame lighting does not run.
     internal static bool LightingOff;
 
+    // Later hosts' suns first: the guard's mismatch check.
+    internal static bool ReverseSystemOrder;
+
     // The pseudo-sun does not move the host's position out of range.
     internal static bool PseudoSunOff;
 }

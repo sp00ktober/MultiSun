@@ -21,14 +21,12 @@ public class StarAppenderTests
         var source = new FakeSunSource();
         source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 4, 2)); // out of order on purpose
         source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 2, 3));
-        var taken = new List<int>();
-        var made = StarAppender.Append(galaxy, source, 0, host => taken.Add(host.id));
+        var made = StarAppender.Append(galaxy, source, source.HostIds, 0);
 
         Check.AreEqual(2, made.Count);
         Check.AreEqual(10, galaxy.starCount);
         Check.AreEqual(10, galaxy.stars.Length);
         Check.AreEqual(10, galaxy.graphNodes.Length);
-        CollectionAssert.AreEqual(new[] { 2, 4 }, taken);
         Check.AreEqual(2, SunRegistry.Systems[0].Host.id);
         Check.AreEqual(3, SunRegistry.Systems[0].Suns.Count);
         var sun = SunRegistry.Systems[0].Suns[1];
@@ -51,7 +49,7 @@ public class StarAppenderTests
             var galaxy = PlainGalaxy.Of(5);
             var source = new FakeSunSource();
             source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 3, 2));
-            StarAppender.Append(galaxy, source, 0, _ => { });
+            StarAppender.Append(galaxy, source, source.HostIds, 0);
             return SunRegistry.Systems.SelectMany(system => system.Suns).Select(sun => sun.index).ToArray();
         }
         CollectionAssert.AreEqual(Run(), Run());
@@ -61,7 +59,7 @@ public class StarAppenderTests
     public void NoSystemsLeavesTheGalaxyAlone()
     {
         var galaxy = PlainGalaxy.Of(5);
-        StarAppender.Append(galaxy, new FakeSunSource(), 0, _ => Check.Fail("no takeover"));
+        StarAppender.Append(galaxy, new FakeSunSource(), Array.Empty<int>(), 0);
         Check.AreEqual(5, galaxy.starCount);
         Check.AreEqual(0, SunRegistry.Systems.Count);
     }
@@ -78,26 +76,51 @@ public class StarAppenderTests
             var seen = new List<(GalaxyData, int, int)>();
             void OnFilled(GalaxyData filledGalaxy) => seen.Add((filledGalaxy, SunRegistry.Systems.Count, filledGalaxy.starCount));
             SunRegistry.Filled += OnFilled;
-            try { StarAppender.Append(galaxy, source, 0, _ => { }); }
+            try { StarAppender.Append(galaxy, source, source.HostIds, 0); }
             finally { SunRegistry.Filled -= OnFilled; }
             CollectionAssert.AreEqual(new[] { (galaxy, hosts.Length, 5 + 2 * hosts.Length) }, seen);
         }
     }
 
     [TestMethod]
-    public void AFailingTakeOverRollsTheGalaxyBack()
+    public void AFailingFilledRollsTheGalaxyBack()
     {
         var galaxy = PlainGalaxy.Of(5);
         var (stars, nodes) = (galaxy.stars, galaxy.graphNodes);
         var source = new FakeSunSource();
         source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 2, 2));
         source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 4, 2));
-        Check.ThrowsException<InvalidOperationException>(() => StarAppender.Append(galaxy, source, 0, _ => throw new InvalidOperationException()));
+        static void Fail(GalaxyData _) => throw new InvalidOperationException();
+        SunRegistry.Filled += Fail;
+        try { Check.ThrowsException<InvalidOperationException>(() => StarAppender.Append(galaxy, source, source.HostIds, 0)); }
+        finally { SunRegistry.Filled -= Fail; }
 
         Check.AreEqual(5, galaxy.starCount);
         Check.AreSame(stars, galaxy.stars);
         Check.AreSame(nodes, galaxy.graphNodes);
         Check.AreEqual(0, SunRegistry.Systems.Count);
         Check.IsFalse(SunRegistry.IsSun(galaxy.StarById(2)));
+    }
+
+    [TestMethod]
+    public void SystemsBeyondMaxStarsThrow()
+    {
+        var galaxy = PlainGalaxy.Of(SunIndices.MaxStars - 3);
+        var source = new FakeSunSource();
+        source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 2, 2));
+        source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 4, 2));
+        var failure = Check.ThrowsException<InvalidOperationException>(() => StarAppender.Append(galaxy, source, source.HostIds, 0));
+        StringAssert.Contains(failure.Message, "at most 1024 fit");
+        Check.AreEqual(SunIndices.MaxStars - 3, galaxy.starCount);
+    }
+
+    [TestMethod]
+    public void HostsWithOneMemberThrow()
+    {
+        var galaxy = PlainGalaxy.Of(5);
+        var source = new FakeSunSource();
+        source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 2, 1));
+        Check.ThrowsException<InvalidOperationException>(() => StarAppender.Append(galaxy, source, source.HostIds, 0));
+        Check.AreEqual(5, galaxy.starCount);
     }
 }

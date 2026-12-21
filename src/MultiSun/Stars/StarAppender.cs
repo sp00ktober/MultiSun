@@ -8,14 +8,14 @@ namespace MultiSun.Stars;
 // Appends the suns of the source's systems to galaxy.stars and fills the registry; the same indices on every run.
 internal static class StarAppender
 {
-    // Returns the systems made; takeOver runs for each, last, once the galaxy is consistent.
-    internal static IReadOnlyList<SunSystem> Append(GalaxyData galaxy, ISunSource source, long tick, Action<StarData> takeOver)
+    // Returns the systems made; throws, with the galaxy as it was, when one cannot be made.
+    internal static IReadOnlyList<SunSystem> Append(GalaxyData galaxy, ISunSource source, IReadOnlyList<int> hostIds, long tick)
     {
         SunRegistry.Reset(galaxy);
         SunMotion.Reset();
         var generated = galaxy.starCount;
         GeneratedStars.Remember(galaxy, generated);
-        var systems = SelectSystems(galaxy, source, generated, out var firstIndices);
+        var systems = SelectSystems(galaxy, source, hostIds, generated, out var firstIndices);
         if (systems.Count == 0)
         {
             SunRegistry.Complete();
@@ -25,7 +25,7 @@ internal static class StarAppender
         var before = (galaxy.stars, galaxy.starCount, galaxy.astrosData, galaxy.astrosFactory, galaxy.graphNodes);
         try
         {
-            return AppendSystems(galaxy, source, tick, takeOver, systems, firstIndices, generated);
+            return AppendSystems(galaxy, source, tick, systems, firstIndices, generated);
         }
         catch
         {
@@ -37,8 +37,8 @@ internal static class StarAppender
         }
     }
 
-    private static IReadOnlyList<SunSystem> AppendSystems(GalaxyData galaxy, ISunSource source, long tick, Action<StarData> takeOver, List<SourceSystem> systems,
-        IReadOnlyList<int> firstIndices, int generated)
+    private static IReadOnlyList<SunSystem> AppendSystems(GalaxyData galaxy, ISunSource source, long tick, List<SourceSystem> systems, IReadOnlyList<int> firstIndices,
+        int generated)
     {
         var total = systems.Sum(system => system.Members.Count) + generated;
         var stars = new StarData[total];
@@ -49,20 +49,21 @@ internal static class StarAppender
         galaxy.stars = stars;
         galaxy.starCount = total;
         GeneratedStars.Remember(galaxy, generated);
-        return RegisterSystems(galaxy, systems, positions, takeOver);
+        return RegisterSystems(galaxy, systems, positions);
     }
 
-    // The source's systems that fit, in host order, and the star index of each one's first sun.
-    private static List<SourceSystem> SelectSystems(GalaxyData galaxy, ISunSource source, int generated, out IReadOnlyList<int> firstIndices)
+    // The source's systems in host order (descending under the test override) and the star index of each one's first sun.
+    private static List<SourceSystem> SelectSystems(GalaxyData galaxy, ISunSource source, IReadOnlyList<int> hostIds, int generated,
+        out IReadOnlyList<int> firstIndices)
     {
-        var systems = source.WideSystems(galaxy)
-            .Where(system => system.Members.Count >= 2 && system.Members.Count <= SunRegistry.MaxSuns)
-            .OrderBy(system => system.Host.id)
-            .ToList();
+        var systems = source.WideSystems(galaxy, hostIds).ToList();
+        foreach (var system in systems)
+            if (system.Members.Count < 2 || system.Members.Count > SunRegistry.MaxSuns)
+                throw new InvalidOperationException($"The system at star {system.Host.id} has {system.Members.Count} stars; {SunRegistry.MaxSuns} at most, 2 at least.");
+        systems = (TestOverrides.ReverseSystemOrder ? systems.OrderByDescending(system => system.Host.id) : systems.OrderBy(system => system.Host.id)).ToList();
         firstIndices = SunIndices.FirstIndices(generated, systems.Select(system => system.Members.Count).ToList(), out var fitting);
         if (fitting < systems.Count)
-            Plugin.Log?.LogWarning($"{systems.Count - fitting} systems left out, at most {SunIndices.MaxStars} stars fit");
-        systems.RemoveRange(fitting, systems.Count - fitting);
+            throw new InvalidOperationException($"The galaxy would need {generated + systems.Sum(system => system.Members.Count)} stars; at most {SunIndices.MaxStars} fit.");
         return systems;
     }
 
@@ -82,8 +83,8 @@ internal static class StarAppender
         return positions;
     }
 
-    // Writes the suns' astro slots and fills the registry; takeOver runs last for each host.
-    private static List<SunSystem> RegisterSystems(GalaxyData galaxy, List<SourceSystem> systems, List<VectorLF3[]> positions, Action<StarData> takeOver)
+    // Writes the suns' astro slots and fills the registry.
+    private static List<SunSystem> RegisterSystems(GalaxyData galaxy, List<SourceSystem> systems, List<VectorLF3[]> positions)
     {
         var result = systems.Select(system => new SunSystem(system.Host, system.Members)).ToList();
         for (var systemIndex = 0; systemIndex < result.Count; systemIndex++)
@@ -91,7 +92,6 @@ internal static class StarAppender
             for (var slot = 0; slot < result[systemIndex].Suns.Count; slot++)
                 SunMotion.WriteAstro(galaxy.astrosData, result[systemIndex].Suns[slot], positions[systemIndex][slot], positions[systemIndex][slot]);
             SunRegistry.Add(result[systemIndex]);
-            takeOver(result[systemIndex].Host);
         }
         SunRegistry.Complete();
         return result;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using MultiSun.Suns;
 
 namespace MultiSun.Tests.Support;
@@ -17,7 +18,11 @@ internal sealed class FakeSunSource : ISunSource
 
     public List<SourceSystem> Systems { get; } = new();
 
-    public IReadOnlyList<SourceSystem> WideSystems(GalaxyData galaxy) => Systems;
+    // The host ids Titan Worlds would pass: ascending.
+    public IReadOnlyList<int> HostIds => Systems.Select(system => system.Host.id).OrderBy(id => id).ToList();
+
+    public IReadOnlyList<SourceSystem> WideSystems(GalaxyData galaxy, IReadOnlyList<int> hostIds) =>
+        Systems.Where(system => hostIds.Contains(system.Host.id)).ToList();
 
     public void Positions(StarData host, long tick, VectorLF3[] positions)
     {

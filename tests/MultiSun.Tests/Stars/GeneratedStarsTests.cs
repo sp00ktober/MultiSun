@@ -17,7 +17,7 @@ public class GeneratedStarsTests
         var galaxy = PlainGalaxy.Of(5);
         var source = new FakeSunSource();
         source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 3, 2));
-        StarAppender.Append(galaxy, source, 0, _ => { });
+        StarAppender.Append(galaxy, source, source.HostIds, 0);
         var host = galaxy.StarById(3);
         var sun = SunRegistry.Systems[0].Suns[0];
         Check.AreSame(host, SunRegistry.HostOf(sun));

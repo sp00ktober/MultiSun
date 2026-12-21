@@ -17,7 +17,7 @@ public class SunMotionTests
         var galaxy = PlainGalaxy.Of(4);
         var source = new FakeSunSource();
         source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 1, 2));
-        StarAppender.Append(galaxy, source, 0, _ => { });
+        StarAppender.Append(galaxy, source, source.HostIds, 0);
         var sun = SunRegistry.Systems[0].Suns[0];
         foreach (var tick in new long[] { 5, 6, 7, 100, 3 }) // consecutive, then jumps
         {

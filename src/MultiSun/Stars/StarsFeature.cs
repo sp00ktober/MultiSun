@@ -1,3 +1,4 @@
+using System;
 using HarmonyLib;
 using TitanWorlds.Api;
 
@@ -10,7 +11,7 @@ internal static class StarsFeature
 
     internal static void Install(Harmony harmony)
     {
-        WideSystems.RegisterSunProvider(Plugin.Guid);
+        WideSystems.RegisterSunProvider(Plugin.Guid, SunIndices.Revision, new TitanSunProvider(Source, TitanSunSource.TakeOver, () => Math.Max(GameMain.gameTick, 0)));
         PatchInstaller.Install(harmony, Plugin.Log, typeof(GenerationPatches), typeof(MotionPatches), typeof(NearestStarPatches), typeof(GeneratedStarPatches),
             typeof(StarmapPatches), typeof(SimulatorPatches));
     }

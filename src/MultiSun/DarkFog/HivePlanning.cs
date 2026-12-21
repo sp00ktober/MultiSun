@@ -23,10 +23,11 @@ internal static class HivePlanning
         }
         catch (Exception exception)
         {
-            LogError($"planning the suns' hives failed, no sun gets hives: {exception}");
+            LogError($"planning the suns' hives failed: {exception}");
             foreach (var system in SunRegistry.Systems)
                 foreach (var sun in system.Suns)
                     ClearHives(sun);
+            throw; // the append rolls back and Titan Worlds fails the generation
         }
     }
 
