@@ -97,8 +97,14 @@ internal static class TitanWorldsGame
     {
         Func<GameDesc, GalaxyData> create = UniverseGen.CreateGalaxy;
         Method(Hooks, "GeneratePreview").Invoke(null, new[] { original, frozen, setup, null, create });
+        // TitanWorlds exports and starts only the preview its open panel would start; the probe has no open panel, so it answers.
+        var panelStart = setup.GetType().GetField("PanelStart", Any);
+        panelStart?.SetValue(setup, Method(typeof(TitanWorldsGame), nameof(Returning))
+            .MakeGenericMethod(panelStart.FieldType.GetGenericArguments()[0]).Invoke(null, new[] { frozen }));
         return (GameDesc)Field(setup.GetType(), setup, "PreviewDescriptor");
     }
+
+    private static Func<T> Returning<T>(T value) => () => value;
 
     private static Type TypeOf(string name) => Mod.GetType("TitanWorlds." + name) ?? throw new InvalidOperationException($"TitanWorlds has no type {name}");
 
