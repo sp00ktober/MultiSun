@@ -21,10 +21,17 @@ internal static class Spheres
     // was set).
     public static int SlotOrPrimary(int slot, int sunCount) => slot >= 0 && slot < sunCount ? slot : 0;
 
-    public static DysonSphere Of(StarData sun)
+    public static DysonSphere Of(StarData sun) => Of(GameMain.data?.dysonSpheres, sun);
+
+    private static DysonSphere Of(DysonSphere[] spheres, StarData sun) =>
+        spheres != null && sun != null && sun.index < spheres.Length ? spheres[sun.index] : null;
+
+    // The game's `dysonSpheres[starIndex]`, where a host's index reads its primary sun's; null when out of range.
+    public static DysonSphere AtStar(DysonSphere[] spheres, int starIndex)
     {
-        var spheres = GameMain.data?.dysonSpheres;
-        return spheres != null && sun != null && sun.index < spheres.Length ? spheres[sun.index] : null;
+        if (spheres == null || (uint)starIndex >= (uint)spheres.Length)
+            return null;
+        return SunRegistry.TryGetHosted(StarLookup.StarAt(SunRegistry.Galaxy, starIndex), out var system) ? Of(spheres, system.Suns[0]) : spheres[starIndex];
     }
 
     public static DysonSphere At(SunSystem system, int slot) => Of(SunAt(system, slot));

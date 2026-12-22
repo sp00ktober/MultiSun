@@ -57,16 +57,19 @@ internal static class ReceiverPatches
     }
 
     // The response of the planet's receivers: the game's own for the sphere it names, the capacity-weighted mix for a host.
-    internal static float Response(DysonSphere sphere)
+    internal static float Response(DysonSphere sphere) => Mix(sphere, _factory == null ? null : ReceiverSnapshots.Latest(_factory));
+
+    // The same for a reader outside the tick (the dashboard), from the planet's newest frame.
+    internal static float ResponseOf(DysonSphere sphere, PlanetFactory factory) => Mix(sphere, factory == null ? null : ReceiverSnapshots.Last(factory));
+
+    private static float Mix(DysonSphere sphere, ReceiverSnapshot snapshot)
     {
-        var factory = _factory;
-        var snapshot = factory == null ? null : ReceiverSnapshots.Latest(factory);
         if (snapshot == null)
-            return sphere.energyRespCoef;
+            return sphere?.energyRespCoef ?? 0f;
         var response = _responses ??= new float[SunRegistry.MaxSuns];
         for (var i = 0; i < snapshot.Count; i++)
             response[i] = snapshot.Spheres[i]?.energyRespCoef ?? 0f;
-        return ReceiverMix.Response(snapshot.Count, snapshot.Capacities, response, sphere.energyRespCoef);
+        return ReceiverMix.Response(snapshot.Count, snapshot.Capacities, response, sphere?.energyRespCoef ?? 0f);
     }
 
     [HarmonyPatch(typeof(PowerSystem), nameof(PowerSystem.GameTick))]

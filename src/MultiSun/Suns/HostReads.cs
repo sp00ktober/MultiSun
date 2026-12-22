@@ -10,4 +10,11 @@ internal static class HostReads
 
     // The id the game compares hive stars with planet stars by, and keeps production statistics under.
     internal static int SystemIdOf(StarData star) => SunRegistry.HostOf(star).id;
+
+    // The same for a star id as the game files kill statistics by; ids of no star stay.
+    internal static int SystemIdOfStarId(GalaxyData galaxy, int starId)
+    {
+        var star = galaxy?.StarById(starId);
+        return star == null ? starId : SystemIdOf(star);
+    }
 }

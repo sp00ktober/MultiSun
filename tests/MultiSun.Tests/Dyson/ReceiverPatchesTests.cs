@@ -150,6 +150,21 @@ public class ReceiverPatchesTests
     }
 
     [TestMethod]
+    public void TheDashboardGetsTheMixFromTheNewestFrameOfTheFactory()
+    {
+        Output(100, 100);
+        var receiver = Receiver(new Vector3(1, 0, 1).normalized);
+        RequestFromSuns(ref receiver);
+        _spheres[1].energyReqCurrentTick = 100;
+        _spheres[2].energyGenCurrentTick = 0;
+        _spheres[2].energyReqCurrentTick = 100;
+        ReceiverSnapshots.Latest(_factory).Tick = -1; // the frame of an earlier tick
+        Check.AreEqual(0.5f, ReceiverPatches.ResponseOf(_spheres[1], _factory), 1e-5, "the frame of the tick before still counts");
+        Check.AreEqual(_spheres[1].energyRespCoef, ReceiverPatches.ResponseOf(_spheres[1], null), 1e-5);
+        Check.AreEqual(0f, ReceiverPatches.ResponseOf(null, null));
+    }
+
+    [TestMethod]
     public void AnOrdinaryStarKeepsTheGamesFormula()
     {
         var plain = new StarData { index = 3, id = 4, galaxy = _host.galaxy, luminosity = 1f, uPosition = new VectorLF3(AU, 0, 0) };

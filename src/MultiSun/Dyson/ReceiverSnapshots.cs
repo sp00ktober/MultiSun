@@ -69,6 +69,15 @@ internal static class ReceiverSnapshots
             return ByPlanet.TryGetValue(factory.planet.id, out var snapshot) && snapshot.Tick == GameMain.gameTick ? snapshot : null;
     }
 
+    // The newest frame of the planet whatever its tick, for readers between ticks (the dashboard); null for ordinary stars.
+    public static ReceiverSnapshot Last(PlanetFactory factory)
+    {
+        if (Spheres.SystemOf(factory) == null)
+            return null;
+        lock (Lock)
+            return ByPlanet.TryGetValue(factory.planet.id, out var snapshot) ? snapshot : null;
+    }
+
     private static ReceiverSnapshot Build(PlanetData planet, SunSystem system, long tick)
     {
         var views = _views ??= new SunView[SunRegistry.MaxSuns];

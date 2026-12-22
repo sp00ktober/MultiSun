@@ -52,6 +52,21 @@ public sealed class SpheresTests : IDisposable
     }
 
     [TestMethod]
+    public void AStarIndexReadsAHostsPrimarySunAndOtherStarsOwn()
+    {
+        _spheres[_galaxy.SunA.index] = new DysonSphere { starData = _galaxy.SunA };
+        _spheres[_galaxy.SunB.index] = new DysonSphere { starData = _galaxy.SunB };
+        _spheres[_galaxy.Plain.index] = new DysonSphere { starData = _galaxy.Plain };
+        Check.AreSame(_spheres[2], Spheres.AtStar(_spheres, _galaxy.Host.index));
+        Check.AreSame(_spheres[2], Spheres.AtStar(_spheres, _galaxy.SunA.index));
+        Check.AreSame(_spheres[3], Spheres.AtStar(_spheres, _galaxy.SunB.index));
+        Check.AreSame(_spheres[1], Spheres.AtStar(_spheres, _galaxy.Plain.index));
+        Check.IsNull(Spheres.AtStar(_spheres, 4));
+        Check.IsNull(Spheres.AtStar(_spheres, -1));
+        Check.IsNull(Spheres.AtStar(null, 0));
+    }
+
+    [TestMethod]
     public void AMissingSlotFallsBackToThePrimary()
     {
         Check.AreEqual(1, Spheres.SlotOrPrimary(1, 2));

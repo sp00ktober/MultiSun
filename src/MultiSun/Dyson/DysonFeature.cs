@@ -33,6 +33,6 @@ internal static class DysonFeature
     {
         Subscribe();
         PatchInstaller.Install(harmony, Plugin.Log, typeof(SpherePatches), typeof(EjectorPatches), typeof(SiloPatches), typeof(ReceiverPatches), typeof(DrawPatches), typeof(ShellSunPatches),
-            typeof(EjectorWindowPatches), typeof(SiloWindowPatches), typeof(BulletPatches));
+            typeof(EjectorWindowPatches), typeof(SiloWindowPatches), typeof(BulletPatches), typeof(StatisticsPatches));
     }
 }
