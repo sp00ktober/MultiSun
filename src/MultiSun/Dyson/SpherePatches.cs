@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using MultiSun.Suns;
@@ -81,27 +82,75 @@ internal static class SpherePatches
         starData = EditorTarget.Take(system) ?? system.Suns[0];
     }
 
-    // The editor's sphere list creates star 0's sphere when none exists; for a host star 0 has none to read back. The suns of
-    // the local system get theirs, as the local star gets its own.
+    // Whether the spheres of this system's suns come from the host (a Nebula client): the editor then creates none of them.
+    internal static Func<bool> SpheresComeFromHost = () => false;
+
+    // The sun whose empty sphere the current refresh keeps listed (see ListStarZeroFallback).
+    private static StarData _fallbackSun;
+
+    // The editor's sphere list creates star 0's sphere when none exists; for a host star 0 has none to read back. Init also
+    // runs this, so only that guard happens here and the suns' spheres wait for the editor to open.
     [HarmonyPatch(typeof(UIDETopFunction), nameof(UIDETopFunction.ResetDysonComboBox))]
     [HarmonyPrefix]
-    private static void BeforeReset() => EnsureSpheres();
-
-    [HarmonyPatch(typeof(UIDETopFunction), nameof(UIDETopFunction.RefreshDysonComboBox))]
-    [HarmonyPrefix]
-    private static void BeforeRefresh() => EnsureSpheres();
-
-    private static void EnsureSpheres()
+    internal static void BeforeReset()
     {
         var data = GameMain.data;
         if (data?.dysonSpheres == null)
             return;
-        if (SunRegistry.TryGetHosted(data.localStar, out var system))
-            Spheres.CreateAll(system);
         foreach (var sphere in data.dysonSpheres)
             if (sphere != null)
                 return;
-        data.CreateDysonSphere(0);
+        Spheres.Create(0);
+    }
+
+    // Opening creates the local system's suns' spheres, as the local star has its own; before the list's own Reset and Refresh.
+    [HarmonyPatch(typeof(UIDETopFunction), "_OnOpen")]
+    [HarmonyPrefix]
+    internal static void BeforeOpen() => CreateLocalSuns();
+
+    // Refresh runs from opening and from the filter button only.
+    [HarmonyPatch(typeof(UIDETopFunction), nameof(UIDETopFunction.RefreshDysonComboBox))]
+    [HarmonyPrefix]
+    internal static void BeforeRefresh(bool ___hideEmptyDSInBox)
+    {
+        CreateLocalSuns();
+        ListStarZeroFallback(___hideEmptyDSInBox);
+    }
+
+    [HarmonyPatch(typeof(UIDETopFunction), nameof(UIDETopFunction.RefreshDysonComboBox))]
+    [HarmonyFinalizer]
+    internal static void AfterRefresh() => _fallbackSun = null;
+
+    private static void CreateLocalSuns()
+    {
+        var data = GameMain.data;
+        if (data?.dysonSpheres == null || SpheresComeFromHost())
+            return;
+        if (SunRegistry.TryGetHosted(data.localStar, out var system))
+            Spheres.CreateAll(system);
+    }
+
+    // When the list would be empty the game creates star 0's sphere and reads it back; at a host that slot is empty. Star 0's
+    // primary sun's sphere is created and listed instead, which is the sphere the game shows then.
+    internal static void ListStarZeroFallback(bool hideEmpty)
+    {
+        _fallbackSun = null;
+        var data = GameMain.data;
+        if (data?.dysonSpheres == null || !SunRegistry.TryGetHosted(StarLookup.StarAt(data.galaxy, 0), out var system))
+            return;
+        for (var i = 0; i < data.dysonSpheres.Length; i++)
+            if (Listed(data, i, hideEmpty))
+                return;
+        var sun = system.Suns[0];
+        Spheres.Create(sun.index);
+        _fallbackSun = sun;
+    }
+
+    // The test the list's loop makes per sphere, with the same two replacements the transpiler makes in it.
+    internal static bool Listed(GameData data, int index, bool hideEmpty)
+    {
+        var sphere = data.dysonSpheres[index];
+        return sphere != null && (!hideEmpty || !HiddenWhenEmpty(sphere) || index == (ListedLocalStar(data)?.index ?? -1));
     }
 
     // The list hides empty spheres but the local star's, which a host does not have: its primary sun stands for it, and no sun
@@ -128,7 +177,7 @@ internal static class SpherePatches
         return SunRegistry.TryGetHosted(star, out var system) ? system.Suns[0] : star;
     }
 
-    // Whether the list may hide an empty sphere: never one of the local system's suns.
+    // Whether the list may hide an empty sphere: never one of the local system's suns, nor the fallback's.
     internal static bool HiddenWhenEmpty(DysonSphere sphere) =>
-        !(SunRegistry.TryGetSystem(sphere.starData, out var system) && system.Host == GameMain.data?.localStar) && sphere.isEmpty;
+        sphere.starData != _fallbackSun && !(SunRegistry.TryGetSystem(sphere.starData, out var system) && system.Host == GameMain.data?.localStar) && sphere.isEmpty;
 }

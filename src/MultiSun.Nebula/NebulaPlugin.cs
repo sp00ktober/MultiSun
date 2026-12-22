@@ -2,6 +2,7 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Bootstrap;
 using HarmonyLib;
+using MultiSun.Dyson;
 using NebulaAPI;
 using NebulaAPI.Interfaces;
 
@@ -30,6 +31,7 @@ public class NebulaPlugin : BaseUnityPlugin, IMultiplayerMod
         SiloSync.Install();
         NebulaModAPI.OnDysonSphereLoadFinished += SphereLoading.OnSphereLoaded;
         NebulaModAPI.OnMultiplayerGameEnded += SphereLoading.Reset;
+        SpherePatches.SpheresComeFromHost = () => NebulaModAPI.IsMultiplayerActive && NebulaModAPI.MultiplayerSession.IsClient;
         Logger.LogInfo("MultiSun.Nebula loaded");
     }
 }

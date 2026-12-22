@@ -1,3 +1,4 @@
+using System;
 using MultiSun.Suns;
 
 namespace MultiSun.Dyson;
@@ -31,10 +32,13 @@ internal static class Spheres
     // What the game's single "the star's sphere" becomes for a host: the primary sun's.
     public static DysonSphere Primary(SunSystem system) => Of(system.Suns[0]);
 
+    // The game's creation; tests replace it (it needs Unity's configs).
+    internal static Func<int, DysonSphere> Create = index => GameMain.data.CreateDysonSphere(index);
+
     // Creates the spheres of every sun (a building of the system may name any of them).
     public static void CreateAll(SunSystem system)
     {
         foreach (var sun in system.Suns)
-            GameMain.data.CreateDysonSphere(sun.index);
+            Create(sun.index);
     }
 }
