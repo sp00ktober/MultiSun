@@ -28,6 +28,10 @@ read as the system's host; id = the hive's star id is the system's id.
 - ACH_HiveNearPlanet.OnGameTick, ACH_SpaceAttackInTime.OnGameTick, ADV_DFEliminated.OnGameTick: achievements on the hives of the player's planet, the birth star and the local star. Walk.
 - BGMController.DeterminePlayList, UpdateCombatLogic: combat music near the local star's hives. Walk.
 - GD_SpaceHiveCheck.Determine, GoalTools.GetLocalStarSpaceHiveThreat, GuideMissionStandardMode.OnPlanetFactoryLoad: goals and the guide mission on the local system's hives. Walk.
+- UIDarkFogMonitor.OrganizeTargetList (two walks), UrgentValue (five reads): the monitor lists the whole system's hives, and a sun's hive ranks as local. Walk, star.
+- Kill statistics (CombatStat.HandleZeroHp): a sun's kills count under its system (mapped by the kill-statistics patch).
+- UIDarkFogAssaultTip.Determine, UIStarmap.UpdateCursorView: a sun's assault is a local one, and sailing to its hive is in the local system. Star.
+- SpaceSector.SetForNewGame (`SeedPatches`): the first 100 stars get initial hives; a sun counts by its host's index, so suns of a big galaxy are seeded as planned.
 - PlayerAction_Combat.ActivateNearbyEnemyHive: wakes the local system's hives. Walk.
 - PlayerAction_Combat.SearchTarget, SearchTargetManually: skip enemies of other stars than the local one. Star.
 - CombatModuleComponent.DiscoverSpaceEnemy: same test for combat modules. Star.
@@ -61,13 +65,13 @@ read as the system's host; id = the hive's star id is the system's id.
 - EnemyDFHiveSystem.SensorLogic, UpdateHatred, UnderAttack, ActivateUnit, HatredAstroSanityCheck, KeyTickLogic, InterLearningExp, DetermineRealizeCondition: shell maths, seeds and astro frames around the hive's own sun.
 - DFSTurretComponent.SearchTarget, Shoot_Laser, TargetIsInRange; EnemyUnitComponent shell maths (SensorLogic_Space part, SeekToHive_Space, Engage and Orbit behaviours): around the hive's sun, which is where the shell is.
 - DysonSphere.get_energyDFHivesDebuffCoef, ADV_DysonSphereEnergy.OnGameTick, EnemyDFHiveSystem.DecisionAI (sphere part): the sphere of a sun and the hives of that sun, which is native.
-- SpaceSector.GameTick, Export, Import, Free, BeginSave, EndSave, SetForNewGame, QueryHiveCountInStar, QueryNewHiveOrbit, TryCreateNewHive, RemoveHive, OnDFTruce, OnDFAggressivenessChanged, AddHiveThreat: loops over all stars and per-star hive creation; each sun is a star with its own slots, so new hives and saves work per sun.
+- SpaceSector.GameTick, Export, Import, Free, BeginSave, EndSave, QueryHiveCountInStar, QueryNewHiveOrbit, TryCreateNewHive, RemoveHive, OnDFTruce, OnDFAggressivenessChanged, AddHiveThreat: loops over all stars and per-star hive creation; each sun is a star with its own slots, so new hives and saves work per sun.
 - SpaceSector.AddHivePlanetHatred: called by the silo; the hatred target is the silo's.
 - EnemyDFHiveSystem.InterLearningFromOtherSystem, InterLearningFromLocalSystem: learning between stars and siblings; the suns of one system count as stars at distance zero.
 - DFTinderComponent.GenerateSortedStarIndices, PrepareDispatchLogic, DFSCoreComponent.GetTargetTinderYieldRatio: loops over all stars; a sun is a candidate star for a new hive.
 - EnemyUnitComponent and DFRelayComponent planet avoidance loops (`astroId .. astroId + planetCount` with the hive's sun): a sun has no planets, so the host's planets are not avoided by Dark Fog craft on the way.
 - UnitComponent.SensorLogic_Space, UnitComponent.DetermineCraftAstroId, FleetComponent.DetermineCraftAstroId: craft near a sun take the sun as astro parent and sense only enemies parented to the same star.
-- UIDarkFogMonitor, UIEnemyBriefInfo, UIStarmap.UpdateCursorView, EnemyBriefInfo, killStatistics, Test* and CSE_* debug and cutscene code: per star lists, each sun is its own entry.
+- UIEnemyBriefInfo, EnemyBriefInfo, UIDarkFogMonitorEntry, Test* and CSE_* debug and cutscene code: names and seeds of the hive's own sun.
 - ACH_RelayKilledOnTheWay, BeaconComponent, PlayerNavigation, UISailIndicator, UISpaceGuideEntry, SpaceLaserOneShot, TurretComponent, UnitComponent engage behaviours: reach hives by astro id, not by star.
 
 ## Nebula

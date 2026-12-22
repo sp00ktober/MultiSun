@@ -72,6 +72,11 @@ internal static class SystemHivePatches
         WalksHives(typeof(Bomb_EMCapsule), "TickSkillLogic", firstOfReads: new[] { 0, 1 }, next: 2, systemId: 2),
         WalksHives(typeof(Bomb_Explosive), "TickSkillLogic", firstOfReads: new[] { 0, 1, 2 }, next: 3, systemId: 3),
         WalksHives(typeof(Bomb_Liquid), "TickSkillLogic", firstOfReads: new[] { 0, 1 }, next: 2, systemId: 2),
+        // The monitor lists the hives of the local, factory and focused stars (hosts), and ranks a hive as local by its star.
+        WalksHives(typeof(UIDarkFogMonitor), "OrganizeTargetList", firstOfReads: new[] { 0, 1 }, next: 2),
+        new PatchedMethod(typeof(UIDarkFogMonitor), "UrgentValue", new HiveReads { HiveStar = 5 }),
+        new PatchedMethod(typeof(UIDarkFogAssaultTip), "Determine", new HiveReads { HiveStar = 1 }), // "local assault" voice line
+        new PatchedMethod(typeof(UIStarmap), "UpdateCursorView", new HiveReads { HiveStar = 5 }), // travel time to a hive (sail in the local system); its origin texts name the system
         // The hive's siblings are the hives that share its planets.
         new PatchedMethod(typeof(EnemyDFHiveSystem), "get_firstSibling", new HiveReads { FirstOf = 1 }),
         new PatchedMethod(typeof(EnemyDFHiveSystem), "get_siblingCount", new HiveReads { Next = 1 }),

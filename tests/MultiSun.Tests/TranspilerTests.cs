@@ -106,7 +106,7 @@ public class TranspilerTests
         Check.AreEqual(0, failures.Count, string.Join("\n", failures));
     }
 
-    private static IEnumerable<(string Name, MethodInfo Transpiler, MethodBase Target)> Transpilers()
+    internal static IEnumerable<(string Name, MethodInfo Transpiler, MethodBase Target)> Transpilers()
     {
         var types = OwnAssemblies.SelectMany(name => Assembly.Load(name).GetTypes()).OrderBy(type => type.FullName, StringComparer.Ordinal);
         foreach (var type in types)
