@@ -13,6 +13,7 @@ public class ReportSteps(Game game)
 
     // A sail this far on its way at a check just after the join was in flight at the join.
     private const double InFlightAtJoin = 0.2;
+    private const double Arriving = 0.98; // the host reports a moment later: its copy may have arrived and gone
 
     private static readonly TimeSpan SailTimeout = TimeSpan.FromMinutes(3);
 
@@ -150,7 +151,7 @@ public class ReportSteps(Game game)
     {
         var star = Of(name, "host").StarIndex(slot);
         var host = Of(name, "host").Sails(star);
-        var client = Of(name, "client A").Sails(star).Where(sail => sail.Progress >= InFlightAtJoin).ToList();
+        var client = Of(name, "client A").Sails(star).Where(sail => sail.Progress >= InFlightAtJoin && sail.Progress < Arriving).ToList();
         Assert.IsNotEmpty(client, $"client A has no sails to sun {slot} from before the join");
         Assert.IsNotEmpty(host, $"host has no sails to sun {slot}");
         var worst = client.Max(sail => host.Min(other => Math.Abs(other.End - sail.End)));
