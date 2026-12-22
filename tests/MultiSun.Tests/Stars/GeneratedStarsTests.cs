@@ -30,4 +30,19 @@ public class GeneratedStarsTests
         Check.AreEqual(5, GeneratedStars.Of(galaxy).Length);
         Check.AreEqual(7, GeneratedStars.PoolSize(new GameDesc { starCount = 5 }));
     }
+
+    [TestMethod]
+    public void ReleasingTheWorldForgetsTheGeneratedStars()
+    {
+        var galaxy = PlainGalaxy.Of(5);
+        var source = new FakeSunSource();
+        source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 3, 2));
+        StarAppender.Append(galaxy, source, source.HostIds, 0);
+        Check.AreEqual(5, GeneratedStars.CountOf(galaxy));
+
+        SunRegistry.Release(galaxy);
+
+        Check.AreEqual(galaxy.starCount, GeneratedStars.CountOf(galaxy));
+        Check.AreSame(galaxy.stars, GeneratedStars.Of(galaxy));
+    }
 }

@@ -9,6 +9,15 @@ internal static class GeneratedStars
     private static GalaxyData _galaxy;
     private static StarData[] _generated = Array.Empty<StarData>();
 
+    // Subscribed before anything can be remembered, so every world that stores stars also releases them.
+    static GeneratedStars() => SunRegistry.Released += Forget;
+
+    private static void Forget()
+    {
+        _galaxy = null;
+        _generated = Array.Empty<StarData>();
+    }
+
     internal static void Remember(GalaxyData galaxy, int generated)
     {
         _galaxy = galaxy;
