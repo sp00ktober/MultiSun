@@ -27,11 +27,11 @@ public class NebulaPlugin : BaseUnityPlugin, IMultiplayerMod
         NebulaModAPI.RegisterPackets(Assembly.GetExecutingAssembly());
         var harmony = new Harmony(Guid);
         PatchInstaller.Install(harmony, Logger, typeof(SphereLoading), typeof(SphereTick), typeof(LaunchPatches), typeof(EnergyRestore), typeof(OrbitSync));
-        NebulaSites.Install(harmony);
         SiloSync.Install();
         NebulaModAPI.OnDysonSphereLoadFinished += SphereLoading.OnSphereLoaded;
         NebulaModAPI.OnMultiplayerGameEnded += SphereLoading.Reset;
         SpherePatches.SpheresComeFromHost = () => NebulaModAPI.IsMultiplayerActive && NebulaModAPI.MultiplayerSession.IsClient;
+        NebulaSites.Install(harmony);
         Logger.LogInfo("MultiSun.Nebula loaded");
     }
 }
