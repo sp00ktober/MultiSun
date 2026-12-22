@@ -92,4 +92,30 @@ public class OrbitCodeTests
         Check.AreEqual(OrbitCode.Encode(1, 6), ejector.runtimeOrbitId);
         Check.AreEqual(OrbitCode.Encode(1, 7), ejector.findingOrbitId);
     }
+
+    [TestMethod]
+    public void AnOrdinaryStarsCodeBecomesThePlainOrbit() => CodeWithoutASunBecomesPlain(201, 1);
+
+    [TestMethod]
+    public void ASlotBeyondTheSystemsSunsBecomesThePlainOrbit() => CodeWithoutASunBecomesPlain(101, 2);
+
+    private static void CodeWithoutASunBecomesPlain(int planetId, int slot)
+    {
+        using var galaxy = new Support.TestGalaxy();
+        GameMain.data = new GameData { dysonSpheres = new DysonSphere[4], galaxy = galaxy.Galaxy };
+        var ejector = new EjectorComponent
+        {
+            planetId = planetId,
+            orbitId = OrbitCode.Encode(slot, 5),
+            runtimeOrbitId = OrbitCode.Encode(slot, 6),
+            findingOrbitId = OrbitCode.Encode(slot, 7),
+        };
+        var swarm = (DysonSwarm)null;
+        EjectorPatches.DecodeOrbits(ref ejector, ref swarm, out var state);
+        EjectorPatches.EncodeOrbits(ref ejector, state);
+
+        Check.AreEqual(5, ejector.orbitId);
+        Check.AreEqual(6, ejector.runtimeOrbitId);
+        Check.AreEqual(7, ejector.findingOrbitId);
+    }
 }

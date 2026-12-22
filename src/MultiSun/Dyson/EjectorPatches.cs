@@ -26,8 +26,13 @@ internal static class EjectorPatches
         if (system == null && slot == 0)
             return;
         var sun = system == null ? null : Spheres.SunAt(system, slot);
+        if (sun == null) // no sun can ever have this slot (ordinary star, pasted settings): the plain orbit, the game's own check runs
+        {
+            OrbitCode.Decode(ref __instance);
+            return;
+        }
         var sphere = Spheres.Of(sun);
-        if (sphere == null) // an unknown slot or no sphere (yet): no orbit for this update, the codes kept
+        if (sphere == null) // the sun's sphere has not arrived yet: no orbit for this update, the codes kept
         {
             __state = new OrbitState(-1, OrbitCode.Fields.Of(__instance));
             __instance.orbitId = __instance.runtimeOrbitId = __instance.findingOrbitId = 0;
