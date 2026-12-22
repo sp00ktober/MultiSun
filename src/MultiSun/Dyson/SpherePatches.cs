@@ -81,23 +81,54 @@ internal static class SpherePatches
         starData = EditorTarget.Take(system) ?? system.Suns[0];
     }
 
-    // The editor's sphere list creates star 0's sphere when none exists; for a host star 0 has none to read back.
+    // The editor's sphere list creates star 0's sphere when none exists; for a host star 0 has none to read back. The suns of
+    // the local system get theirs, as the local star gets its own.
     [HarmonyPatch(typeof(UIDETopFunction), nameof(UIDETopFunction.ResetDysonComboBox))]
     [HarmonyPrefix]
-    private static void BeforeReset() => EnsureOneSphere();
+    private static void BeforeReset() => EnsureSpheres();
 
     [HarmonyPatch(typeof(UIDETopFunction), nameof(UIDETopFunction.RefreshDysonComboBox))]
     [HarmonyPrefix]
-    private static void BeforeRefresh() => EnsureOneSphere();
+    private static void BeforeRefresh() => EnsureSpheres();
 
-    private static void EnsureOneSphere()
+    private static void EnsureSpheres()
     {
         var data = GameMain.data;
         if (data?.dysonSpheres == null)
             return;
+        if (SunRegistry.TryGetHosted(data.localStar, out var system))
+            Spheres.CreateAll(system);
         foreach (var sphere in data.dysonSpheres)
             if (sphere != null)
                 return;
         data.CreateDysonSphere(0);
     }
+
+    // The list hides empty spheres but the local star's, which a host does not have: its primary sun stands for it, and no sun
+    // of the local system is hidden.
+    [HarmonyPatch(typeof(UIDETopFunction), nameof(UIDETopFunction.RefreshDysonComboBox))]
+    [HarmonyTranspiler]
+    private static IEnumerable<CodeInstruction> RefreshListsSuns(IEnumerable<CodeInstruction> code) => ListSuns(code, "RefreshDysonComboBox");
+
+    // The same rule decides whether the list's "show all" button has anything to show.
+    [HarmonyPatch(typeof(UIDETopFunction), "_OnUpdate")]
+    [HarmonyTranspiler]
+    private static IEnumerable<CodeInstruction> UpdateListsSuns(IEnumerable<CodeInstruction> code) => ListSuns(code, "_OnUpdate");
+
+    private static IEnumerable<CodeInstruction> ListSuns(IEnumerable<CodeInstruction> code, string where)
+    {
+        var local = TranspilerHelpers.ReplaceCalls(code, AccessTools.PropertyGetter(typeof(GameData), nameof(GameData.localStar)), AccessTools.Method(typeof(SpherePatches), nameof(ListedLocalStar)), 2, where);
+        return TranspilerHelpers.ReplaceCalls(local, AccessTools.PropertyGetter(typeof(DysonSphere), nameof(DysonSphere.isEmpty)), AccessTools.Method(typeof(SpherePatches), nameof(HiddenWhenEmpty)), 1, where);
+    }
+
+    // The local star as the list knows it: a host's primary sun.
+    internal static StarData ListedLocalStar(GameData data)
+    {
+        var star = data.localStar;
+        return SunRegistry.TryGetHosted(star, out var system) ? system.Suns[0] : star;
+    }
+
+    // Whether the list may hide an empty sphere: never one of the local system's suns.
+    internal static bool HiddenWhenEmpty(DysonSphere sphere) =>
+        !(SunRegistry.TryGetSystem(sphere.starData, out var system) && system.Host == GameMain.data?.localStar) && sphere.isEmpty;
 }
