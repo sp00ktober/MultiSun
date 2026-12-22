@@ -25,6 +25,7 @@ internal static class ShaderSwap
     private static readonly Dictionary<Shader, Shader> OriginalByEdited = new();        // edited (or a stranger's) -> game shader
     private static readonly HashSet<Shader> Kept = new();                         // kept game shaders that passed
     private static readonly Dictionary<Shader, bool> ForwardAdd = new();          // HasForwardAdd's answers
+    private static readonly HashSet<string> Owned = new();                         // game shaders our accepted sets edit
 
     // Whether every shader of the terrain and the gas giants has an edited one; false until the loader is done.
     public static bool TerrainActive { get; private set; }
@@ -35,15 +36,19 @@ internal static class ShaderSwap
         {
             try
             {
-                Shaders.Add(set);
+                if (Shaders.Add(set)) // false: another mod edits one of its shaders, ShaderLoader logs which
+                    Owned.UnionWith(set.Shaders);
             }
             catch (Exception exception)
             {
                 Plugin.Log.LogError($"Edit set {set.Id}: {exception.Message}");
             }
         }
-        Shaders.Ready += () => TerrainActive = EditSets.Terrain.All(name => Shaders.Built(name) != null);
+        Shaders.Ready += () => TerrainActive = EditSets.Terrain.All(name => BuiltOurs(name) != null);
     }
+
+    // Our edited shader: never another mod's, which lacks the suns' inputs.
+    private static Shader BuiltOurs(string name) => Owned.Contains(name) ? Shaders.Built(name) : null;
 
     // The edited shader for a game shader, or null when there is none.
     public static Shader Replacement(Shader game) => game != null ? Decide(game) : null;
@@ -98,7 +103,7 @@ internal static class ShaderSwap
         if (Decided.TryGetValue(game, out var known))
             return known;
         Shader edited = null;
-        var built = Shaders.Built(game.name);
+        var built = BuiltOurs(game.name);
         if (built != null && built != game) // built == game: the edited shader itself
         {
             edited = built;
