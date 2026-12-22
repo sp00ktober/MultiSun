@@ -45,8 +45,8 @@ after it is emptied and never for another galaxy; what keeps game objects of the
 
 A system has two to four suns (`SunRegistry.MaxSuns`, the same number as Titan Worlds' `MasterDesign.MaxStars`). The suns
 get the galaxy indices after the generated stars, systems in the order of their host ids, the same on every run and every
-peer. The astro table is grown to match. At most 1024 stars fit (the sector view's table); a galaxy that needs more fails
-the generation, as does any other append failure.
+peer. The astro table is grown to match. At most 255 stars fit (the game's pose buffers end at astro id 25599); a galaxy that
+needs more fails the generation, as does any other append failure.
 
 A sun is a star with no planets. Where the game reads the planets, the planet count or the id of "the star" of a hive or a
 sphere, the read goes to the host (`HostReads`, `SunRegistry.HostOf`). Where it reads a star's position, the sun's own is

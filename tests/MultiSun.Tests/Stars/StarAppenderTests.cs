@@ -110,7 +110,7 @@ public class StarAppenderTests
         source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 2, 2));
         source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 4, 2));
         var failure = Check.ThrowsException<InvalidOperationException>(() => StarAppender.Append(galaxy, source, source.HostIds, 0));
-        StringAssert.Contains(failure.Message, "at most 1024 fit");
+        StringAssert.Contains(failure.Message, $"at most {SunIndices.MaxStars} fit");
         Check.AreEqual(SunIndices.MaxStars - 3, galaxy.starCount);
     }
 

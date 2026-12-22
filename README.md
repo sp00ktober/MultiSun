@@ -50,8 +50,8 @@ save is written. Loading a save made with MultiSun without the mod is untested: 
 remove the mod.
 
 ## Known limits
-- Two to four suns per system, and at most 1024 stars in the galaxy including the suns. A galaxy that needs more stars is
-  refused: Titan Worlds does not create the world.
+- Two to four suns per system, and at most 255 stars in the galaxy including the suns (the game's limit). A galaxy that needs
+  more stars is refused: Titan Worlds does not create the world.
 - The galaxy preview of the new-game screen has no suns.
 - Models whose shaders ShaderLoader could not build, and that are not among the game's shaders MultiSun keeps, are lit by
   the first sun only. The extra suns light the terrain only when all its shaders were built. Details in

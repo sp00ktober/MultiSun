@@ -6,7 +6,7 @@ namespace MultiSun.Stars;
 internal static class SunIndices
 {
     public const int Revision = 1; // raise when FirstIndices or the member order changes
-    public const int MaxStars = 1024; // UISV_FilterResult sizes its astro table for 1024 stars
+    public const int MaxStars = 255; // the game's pose buffers hold astro ids below 25600 (SunIndicesTests)
 
     // First galaxy index of each system's suns, systems in the given order; fitting = leading systems that stay within
     // MaxStars.
