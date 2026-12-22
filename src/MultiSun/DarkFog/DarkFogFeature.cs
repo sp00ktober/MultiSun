@@ -26,7 +26,7 @@ internal static class DarkFogFeature
     internal static void Install(Harmony harmony)
     {
         Subscribe();
-        PatchInstaller.Install(harmony, Plugin.Log, typeof(NativeTraits), typeof(OrbitPatches));
+        PatchInstaller.Install(harmony, Plugin.Log, typeof(NativeTraits), typeof(OrbitPatches), typeof(SeedPatches));
         SystemHivePatches.Install(harmony);
     }
 }

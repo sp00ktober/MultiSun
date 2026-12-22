@@ -16,6 +16,13 @@ internal static class SystemHives
         return star == null ? astroId : SunRegistry.HostOf(star).astroId;
     }
 
+    // The index of a star's host (the star itself unless it is a sun): what "the first 100 stars get initial hives" counts by.
+    public static int HostIndex(int starIndex)
+    {
+        var stars = SunRegistry.Galaxy?.stars;
+        return stars == null || starIndex < 0 || starIndex >= stars.Length ? starIndex : SunRegistry.HostOf(stars[starIndex]).index;
+    }
+
     // dfHives[starIndex], or for a star of a system the first hive of the whole system (its suns' lists in order).
     public static EnemyDFHiveSystem FirstOf(EnemyDFHiveSystem[] hives, int starIndex)
     {
