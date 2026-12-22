@@ -8,6 +8,7 @@ using System.Reflection.Emit;
 using HarmonyLib;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MultiSun.DarkFog;
+using MultiSun.Dyson;
 using MultiSun.Nebula;
 using MultiSun.Tests.Support;
 
@@ -52,7 +53,36 @@ public class TranspilerTests
                 Output(sorted.Count == 1 ? group.Key : $"{group.Key}.{i + 1}", sorted[i].Lines);
         }
         Check.AreEqual(0, failures.Count, string.Join("\n", failures));
-        Check.IsTrue(count >= 28, $"only {count} transpilers found");
+        Check.IsTrue(count >= 29, $"only {count} transpilers found");
+    }
+
+    [TestMethod]
+    public void TheAutosaveRotationIsMirroredAtEveryFileOperation()
+    {
+        var target = AccessTools.Method(typeof(GameSave), nameof(GameSave.AutoSave));
+        var transpiler = AccessTools.Method(typeof(SiloPatches), "MirrorRotation");
+        var result = ((IEnumerable<CodeInstruction>)transpiler.Invoke(null, new object[] { IlReader.Read(target) })).ToList();
+        var original = IlReader.Read(target).ToList();
+        var move = AccessTools.Method(typeof(File), nameof(File.Move), new[] { typeof(string), typeof(string) });
+        var delete = AccessTools.Method(typeof(File), nameof(File.Delete), new[] { typeof(string) });
+        var mirrors = new[] { nameof(SiloPatches.MirrorMove), nameof(SiloPatches.MirrorDelete) };
+        Check.AreEqual(SiloPatches.MovesInAutoSave, result.Count(instruction => instruction.Calls(AccessTools.Method(typeof(SiloPatches), mirrors[0]))));
+        Check.AreEqual(SiloPatches.DeletesInAutoSave, result.Count(instruction => instruction.Calls(AccessTools.Method(typeof(SiloPatches), mirrors[1]))));
+        // Titan Worlds anchors on the original calls: each stays right after its unchanged local loads.
+        foreach (var (call, loads) in new[] { (move, 2), (delete, 1) })
+        {
+            var before = original.Select((instruction, index) => (instruction, index)).Where(pair => pair.instruction.Calls(call)).ToList();
+            var after = result.Select((instruction, index) => (instruction, index)).Where(pair => pair.instruction.Calls(call)).ToList();
+            Check.AreEqual(before.Count, after.Count);
+            for (var n = 0; n < before.Count; n++)
+                for (var k = 1; k <= loads; k++)
+                {
+                    var was = original[before[n].index - k];
+                    var now = result[after[n].index - k];
+                    Check.AreEqual(was.opcode, now.opcode);
+                    Check.AreEqual(was.operand, now.operand);
+                }
+        }
     }
 
     [TestMethod]

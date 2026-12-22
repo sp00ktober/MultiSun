@@ -148,4 +148,77 @@ public class SiloTargetsTests
             Directory.Delete(dir, true);
         }
     }
+
+    // An autosave as the game makes it: the new save as _autosave_tmp, then each file moved one slot on, the oldest dropped.
+    [TestMethod]
+    public void TheAutosaveRotationCarriesTheSidecarsAlong()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "silotargets-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            string Save(string name) => Path.Combine(dir, name + ".dsv");
+            void Make(string name, string content)
+            {
+                File.WriteAllText(Save(name), "save");
+                if (content != null)
+                    File.WriteAllText(Save(name) + ".msdyson", content);
+            }
+            Make("tmp", "tmp");
+            Make("0", "zero");
+            Make("1", "one");
+            Make("2", "two");
+            Make("3", "three"); // dropped
+            MirroredDelete(Save("3"));
+            MirroredMove(Save("2"), Save("3"));
+            MirroredMove(Save("1"), Save("2"));
+            MirroredMove(Save("0"), Save("1"));
+            MirroredMove(Save("tmp"), Save("0"));
+
+            Check.AreEqual("tmp", File.ReadAllText(Save("0") + ".msdyson"));
+            Check.AreEqual("zero", File.ReadAllText(Save("1") + ".msdyson"));
+            Check.AreEqual("one", File.ReadAllText(Save("2") + ".msdyson"));
+            Check.AreEqual("two", File.ReadAllText(Save("3") + ".msdyson"));
+            Check.IsFalse(File.Exists(Save("tmp") + ".msdyson"));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [TestMethod]
+    public void AMoveWithoutASourceSidecarRemovesTheDestinationsOldOne()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "silotargets-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var source = Path.Combine(dir, "a.dsv");
+            var destination = Path.Combine(dir, "b.dsv");
+            File.WriteAllText(source, "save");
+            File.WriteAllText(destination + ".msdyson", "stale");
+            MirroredMove(source, destination);
+
+            Check.IsTrue(File.Exists(destination));
+            Check.IsFalse(File.Exists(destination + ".msdyson"));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    // What the rotated autosave does at a call site: the game's own operation, then the mirror.
+    private static void MirroredMove(string source, string destination)
+    {
+        File.Move(source, destination);
+        SiloPatches.MirrorMove(source, destination);
+    }
+
+    private static void MirroredDelete(string path)
+    {
+        File.Delete(path);
+        SiloPatches.MirrorDelete(path);
+    }
 }

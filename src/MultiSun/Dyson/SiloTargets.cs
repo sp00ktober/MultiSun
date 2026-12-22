@@ -116,6 +116,25 @@ internal static class SiloTargets
 
     public static string PathOf(string savePath) => savePath + Suffix;
 
+    // Follows a save that was moved: its sidecar moves along; with none, the destination's old sidecar goes, so it never pairs
+    // with a newer save.
+    public static void MoveSidecar(string savePath, string destinationPath)
+    {
+        var source = PathOf(savePath);
+        var destination = PathOf(destinationPath);
+        if (File.Exists(destination))
+            File.Delete(destination);
+        if (File.Exists(source))
+            File.Move(source, destination);
+    }
+
+    public static void DeleteSidecar(string savePath)
+    {
+        var path = PathOf(savePath);
+        if (File.Exists(path))
+            File.Delete(path);
+    }
+
     // Writes the sidecar of a save (replacing the old one), or removes it when no silo has a target. A sidecar that Load could
     // not read is never replaced or removed: it is renamed first, and the new name returned (else null).
     public static string Save(string savePath)
