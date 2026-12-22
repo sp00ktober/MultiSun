@@ -10,7 +10,7 @@ using UnityEngine;
 namespace MultiSun.Tests.Dyson;
 
 [TestClass]
-public sealed class DysonFeatureTests
+public sealed class DysonFeatureTests : IDisposable
 {
     private TestGalaxy _galaxy;
 
@@ -33,8 +33,7 @@ public sealed class DysonFeatureTests
         Check.AreEqual(2, BulletPatches.Tracked);
     }
 
-    [TestCleanup]
-    public void Cleanup()
+    public void Dispose()
     {
         DysonFeature.Unsubscribe();
         _galaxy.Dispose();
