@@ -53,7 +53,7 @@ public class TranspilerTests
                 Output(sorted.Count == 1 ? group.Key : $"{group.Key}.{i + 1}", sorted[i].Lines);
         }
         Check.AreEqual(0, failures.Count, string.Join("\n", failures));
-        Check.IsTrue(count >= 29, $"only {count} transpilers found");
+        Check.IsTrue(count >= 35, $"only {count} transpilers found");
     }
 
     [TestMethod]
