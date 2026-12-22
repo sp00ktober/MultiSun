@@ -33,6 +33,14 @@ public sealed class SiloTargetPacketTests : IDisposable
     }
 
     [TestMethod]
+    public void TheFullFlagSurvivesTheSerializer()
+    {
+        var received = NebulaSerializer.RoundTrip(SiloTargetPacket.Of(new[] { (4101, 3, 1) }, full: true));
+        Check.IsTrue(received.Full);
+        Check.IsFalse(NebulaSerializer.RoundTrip(SiloTargetPacket.Of(new[] { (4101, 3, 1) })).Full);
+    }
+
+    [TestMethod]
     public void AnEmptyOrCutPacketHasNoEntries()
     {
         Check.AreEqual(0, new SiloTargetPacket().Entries().Count());

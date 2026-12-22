@@ -59,6 +59,17 @@ internal static class SiloTargets
         }
     }
 
+    // Replaces the whole store (a full sync from the host) without raising Changed.
+    public static void ReplaceSilently(IEnumerable<(int PlanetId, int SiloId, int Slot)> entries)
+    {
+        var next = new Dictionary<long, int>();
+        foreach (var (planetId, siloId, slot) in entries)
+            if (slot > 0)
+                next[Key(planetId, siloId)] = slot;
+        lock (WriteLock)
+            _slots = next;
+    }
+
     public static void Reset()
     {
         lock (WriteLock)
