@@ -19,12 +19,14 @@ Titan Worlds game still works. MS04 to MS06 are about the suns.
 ## MS04
 The host plays a new game with two suns, rigs a sphere with sails for every sun of the birth system, builds a loaded ejector
 and a loaded silo on two planets (the home planet and another one) with the test power on, aims them at sun 1, saves and
-hosts the save, and waits until its sails to sun 1 are well on their way. Then client A joins. The scenario checks, on both peers:
-- sails to sun 1 that were in flight at the join end within 10 units of the host's on the client;
+hosts the save. It launches a sail to sun 1 every few seconds, so that some are in flight whenever client A joins. The scenario
+checks, on both peers:
+- the host's sails to sun 1 that were in flight at the join end within 1 unit of the client's;
 - every peer has two suns, each with a sphere, and hives on some; the peers' reports agree on spheres, hives, silos and
   ejectors; each sun is within 200 units of where the kinematics put it at the peer's tick;
 - real ejector and silo ticks on a planet the client never loads reach it as launches: rockets in flight to sun 1 on
   both peers;
+- sails the host launches after the join reach the client;
 - sail bullets launched to sun 1 end on its orbit, within 12 percent of the orbit's radius (the game scatters each launch)
   and are drawn where they end; the sails of an ordinary star's sphere end on its orbit on the host;
 - after the join, an ejector orbit and a silo target set through each peer's own window or button on the home planet reach

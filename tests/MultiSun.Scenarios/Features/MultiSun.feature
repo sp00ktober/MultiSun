@@ -52,11 +52,12 @@ Feature: MultiSun
     And the host sets the silo to sun 1 orbit 0
     And the host saves the game as "ms04"
     And the host hosts the saved game "ms04"
-    And the host's sails to sun 1 are well on their way
+    And the host keeps launching sails from another planet to sun 1 orbit 1
     When client A joins
     And the peers wait 5 seconds
     And every peer reports its suns as "arrived"
-    Then client A's sails to sun 1 that were in flight at the join end within 10 units of the host's in the report "arrived"
+    And the host stops launching sails
+    Then the host's sails to sun 1 from before the join end within 1 unit of client A's in the report "arrived"
     When the peers wait 10 seconds
     And every peer reports its suns as "joined"
     And every peer takes a screenshot named "ms04-joined"
@@ -74,6 +75,7 @@ Feature: MultiSun
     And every peer reports its suns as "flying"
     Then the report "flying" of host shows sail bullets in flight to sun 1 ending on its orbit
     And the report "flying" of client A shows sail bullets in flight to sun 1 ending on its orbit
+    And the report "flying" of client A has at least 3 sails to sun 1 that "fired" has not
     And the ordinary star's sail bullets in the report "flying" of host end on its orbit
     # After the join, on the home planet both peers loaded.
     Given host is at the home planet

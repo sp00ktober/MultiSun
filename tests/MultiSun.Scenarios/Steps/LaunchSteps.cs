@@ -60,6 +60,12 @@ public class LaunchSteps(Game game)
     public async Task WhenLaunches(string who, int count, int sun, int orbit) =>
         Console.WriteLine(await game.Peer(who).Ask("launch", $"{sun} {orbit} {count}"));
 
+    [Given("^the host keeps launching sails from another planet to sun (\\d+) orbit (\\d+)$")]
+    public async Task GivenStream(int sun, int orbit) => Console.WriteLine(await game.Host.Ask("stream", $"{sun} {orbit}"));
+
+    [When("the host stops launching sails")]
+    public async Task WhenStreamStops() => Console.WriteLine(await game.Host.Ask("stream"));
+
     [When("^host launches (\\d+) sails to an ordinary star's sphere$")]
     public async Task WhenPlain(int count) => Console.WriteLine(await game.Host.Ask("plain", $"{count}"));
 

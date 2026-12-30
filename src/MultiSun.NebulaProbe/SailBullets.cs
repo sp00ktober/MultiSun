@@ -114,10 +114,12 @@ internal static class SailBullets
         return $"{count} sails to star {star.index}";
     }
 
-    // Each in-flight bullet as "progress:distance of its end from the star" (progress is t / maxt), to relate the drift to the
-    // bullet's age.
+    // Each in-flight bullet as "progress:distance of its end from the star:tick of its launch" (progress is t / maxt), to relate
+    // the drift to the bullet's age.
     internal static string Detail(DysonSwarm swarm, VectorLF3 center) =>
-        string.Join(" ", InFlight(swarm).Select(bullet => $"{TwoDecimals(bullet.t / Math.Max(bullet.maxt, 0.001f))}:{OneDecimal((bullet.uEnd - center).magnitude)}"));
+        string.Join(" ", InFlight(swarm).Select(bullet => $"{TwoDecimals(bullet.t / Math.Max(bullet.maxt, 0.001f))}:{OneDecimal((bullet.uEnd - center).magnitude)}:{LaunchTick(bullet)}"));
+
+    private static long LaunchTick(SailBullet bullet) => GameMain.gameTick - (long)Math.Round(bullet.t * 60.0);
 
     // In-flight sail bullets as "count" and the closest and furthest end point from the sun, in units.
     internal static string Summary(DysonSwarm swarm, VectorLF3 center)

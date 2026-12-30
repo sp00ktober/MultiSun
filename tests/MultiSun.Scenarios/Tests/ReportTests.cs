@@ -8,7 +8,8 @@ public class ReportTests
         system host=7 suns=7,41
         host 3 sphere=no hives=0
         sun 7 sphere=yes orbits=2 radii=3000,4500 layers=2 sails=20 rockets=1 bullets=3[2900.5..4400] undrawn=0 hives=2 pos=1,2,3 drift=0.5
-        detail 7 0.10:2900.5 0.55:4400 0.90:3010
+        detail 7 0.10:2900.5:110 0.55:4400:60 0.90:3010:20
+        export 7 90
         at 1000000 7 10,20,30
         sun 41 sphere=yes orbits=0 radii= layers=0 sails=0 rockets=0 bullets=0 undrawn=0 hives=1 pos=4,5,6 drift=1.5
         detail 41
@@ -53,8 +54,15 @@ public class ReportTests
     {
         var sails = Report.Sails("7");
         Assert.HasCount(3, sails);
-        Assert.AreEqual((0.55, 4400.0), sails[1]);
+        Assert.AreEqual((0.55, 4400.0, 60), sails[1]);
         Assert.IsEmpty(Report.Sails("41"));
+    }
+
+    [TestMethod]
+    public void ExportTickIsTheStarsOwn()
+    {
+        Assert.AreEqual(90, Report.ExportTick("7"));
+        Assert.Throws<InvalidOperationException>(() => Report.ExportTick("41"));
     }
 
     [TestMethod]

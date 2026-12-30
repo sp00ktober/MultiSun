@@ -11,11 +11,9 @@ public class ReportSteps(Game game)
     // The time a peer's last packets get to arrive before a check reads its report again.
     private static readonly TimeSpan ArriveDelay = TimeSpan.FromMilliseconds(1500);
 
-    // A sail this far on its way at a check just after the join was in flight at the join.
-    private const double InFlightAtJoin = 0.2;
-    private const double Arriving = 0.98; // the host reports a moment later: its copy may have arrived and gone
+    // A client may be seconds ahead after the join: its copy of a sail further on its way may have arrived and gone.
+    private const double Arriving = 0.7;
 
-    private static readonly TimeSpan SailTimeout = TimeSpan.FromMinutes(3);
     private static readonly TimeSpan SphereTimeout = TimeSpan.FromMinutes(3);
 
     private readonly Dictionary<(string Name, string Peer), Report> _reports = [];
@@ -126,24 +124,20 @@ public class ReportSteps(Game game)
         Assert.Contains(" undrawn=0 ", line, $"{who} draws bullets elsewhere: {line}");
     }
 
+    // A sail keeps the distance of its end from the sun, and the game's scatter gives each its own.
+    [Then("^the report \"(.+)\" of client A has at least (\\d+) sails to sun (\\d+) that \"(.+)\" has not$")]
+    public void ThenNewSails(string name, int count, int slot, string earlier)
+    {
+        var star = Of(name, "client A").StarIndex(slot);
+        var before = Of(earlier, "client A").Sails(star);
+        var added = Of(name, "client A").Sails(star).Where(sail => before.All(other => Math.Abs(other.End - sail.End) > 0.05)).ToList();
+        Console.WriteLine($"client A: {added.Count} new sails to sun {slot}, {before.Count} before");
+        Assert.IsGreaterThanOrEqualTo(count, added.Count, $"client A's new sails to sun {slot}: {string.Join(' ', added)}");
+    }
+
     [Then("^the ordinary star's sail bullets in the report \"(.+)\" of (host|client A) end on its orbit$")]
     public void ThenPlain(string name, string who) =>
         CheckEnds(Of(name, who).Lines.First(line => line.StartsWith("plain ", StringComparison.Ordinal)), $"{who} ordinary star");
-
-    // Waits by the sails and not by the clock: how far the host's game gets in a minute depends on the machine.
-    [Given("^the host's sails to sun (\\d+) are well on their way$")]
-    public async Task GivenSailsUnderWay(int slot)
-    {
-        for (var clock = Stopwatch.StartNew(); clock.Elapsed < SailTimeout; await Task.Delay(ArriveDelay))
-        {
-            var report = new Report(await game.Host.Ask("report"));
-            if (report.Sails(report.StarIndex(slot)).Any(sail => sail.Progress >= InFlightAtJoin))
-            {
-                return;
-            }
-        }
-        Assert.Fail($"no sail of the host got far on its way to sun {slot} in {SailTimeout}");
-    }
 
     // A client is in the game before the host's last spheres have arrived; how long they take depends on the machine.
     [When("^client A holds the host's sphere of every sun$")]
@@ -166,16 +160,17 @@ public class ReportSteps(Game game)
 
     // Sails the client took over at the join end where the host's do. Later ones do not: each peer scatters its launches itself
     // (the game's random jitter).
-    [Then("^client A's sails to sun (\\d+) that were in flight at the join end within (\\d+) units of the host's in the report \"(.+)\"$")]
+    [Then("^the host's sails to sun (\\d+) from before the join end within (\\d+) units? of client A's in the report \"(.+)\"$")]
     public void ThenEndsMatch(int slot, int units, string name)
     {
         var star = Of(name, "host").StarIndex(slot);
-        var host = Of(name, "host").Sails(star);
-        var client = Of(name, "client A").Sails(star).Where(sail => sail.Progress >= InFlightAtJoin && sail.Progress < Arriving).ToList();
-        Assert.IsNotEmpty(client, $"client A has no sails to sun {slot} from before the join");
-        Assert.IsNotEmpty(host, $"host has no sails to sun {slot}");
-        var worst = client.Max(sail => host.Min(other => Math.Abs(other.End - sail.End)));
-        Console.WriteLine($"{client.Count} of client A's sails against {host.Count} of the host's: worst {worst:F1} units");
+        var joined = Of(name, "client A").ExportTick(star);
+        var host = Of(name, "host").Sails(star).Where(sail => sail.Launched < joined && sail.Progress < Arriving).ToList();
+        var client = Of(name, "client A").Sails(star);
+        Assert.IsNotEmpty(host, $"no sail of the host to sun {slot} was in flight at the join, tick {joined}");
+        Assert.IsNotEmpty(client, $"client A has no sails to sun {slot}");
+        var worst = host.Max(sail => client.Min(other => Math.Abs(other.End - sail.End)));
+        Console.WriteLine($"{host.Count} of the host's sails from before tick {joined}: worst {worst:F1} units");
         Assert.IsLessThan(units, worst, $"client A {string.Join(' ', client)}, host {string.Join(' ', host)}");
     }
 

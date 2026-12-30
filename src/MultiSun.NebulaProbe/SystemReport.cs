@@ -33,6 +33,10 @@ internal static class SystemReport
             var slot = system.IndexOf(sun);
             text.Append(SunLine(sun, now[slot]));
             text.Append($"detail {sun.index} {SailBullets.Detail(Spheres.Of(sun)?.swarm, sun.uPosition)}\n");
+            if (SphereExports.Ticks.TryGetValue(sun.index, out var exported))
+            {
+                text.Append($"export {sun.index} {exported}\n");
+            }
             text.Append($"at {FixedTick} {sun.index} {OneDecimal(expected[slot].x)},{OneDecimal(expected[slot].y)},{OneDecimal(expected[slot].z)}\n");
         }
         foreach (var sphere in GameMain.data.dysonSpheres.Where(sphere => sphere != null && !SunRegistry.TryGetSystem(sphere.starData, out _)))
