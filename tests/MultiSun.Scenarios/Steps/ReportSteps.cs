@@ -16,6 +16,7 @@ public class ReportSteps(Game game)
     private const double Arriving = 0.98; // the host reports a moment later: its copy may have arrived and gone
 
     private static readonly TimeSpan SailTimeout = TimeSpan.FromMinutes(3);
+    private static readonly TimeSpan SphereTimeout = TimeSpan.FromMinutes(3);
 
     private readonly Dictionary<(string Name, string Peer), Report> _reports = [];
 
@@ -142,6 +143,25 @@ public class ReportSteps(Game game)
             }
         }
         Assert.Fail($"no sail of the host got far on its way to sun {slot} in {SailTimeout}");
+    }
+
+    // A client is in the game before the host's last spheres have arrived; how long they take depends on the machine.
+    [When("^client A holds the host's sphere of every sun$")]
+    public async Task WhenClientHoldsSpheres()
+    {
+        var client = game.Peer("client A");
+        var suns = await client.SunCount();
+        var held = -1;
+        for (var clock = Stopwatch.StartNew(); clock.Elapsed < SphereTimeout; await Task.Delay(ArriveDelay))
+        {
+            held = Report.Integer(await client.Ask("held"));
+            if (held == suns)
+            {
+                Console.WriteLine($"client A held all {suns} spheres after {clock.Elapsed.TotalSeconds:F0} s");
+                return;
+            }
+        }
+        Assert.Fail($"client A holds {held} of {suns} spheres after {SphereTimeout}");
     }
 
     // Sails the client took over at the join end where the host's do. Later ones do not: each peer scatters its launches itself

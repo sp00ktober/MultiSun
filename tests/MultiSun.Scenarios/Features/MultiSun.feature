@@ -99,6 +99,7 @@ Feature: MultiSun
     And the host saves the game as "ms05"
     And the host hosts the saved game "ms05"
     When client A joins
+    And client A holds the host's sphere of every sun
     And the peers wait 20 seconds
     And every peer reports its suns as "end"
     And every peer opens the starmap
@@ -120,6 +121,7 @@ Feature: MultiSun
     And the host saves the game as "ms06"
     And the host hosts the saved game "ms06"
     When client A joins
+    And client A holds the host's sphere of every sun
     And the peers wait 600 seconds
     And every peer reports its suns as "long"
     And every peer takes a screenshot named "ms06-long"
@@ -132,6 +134,7 @@ Feature: MultiSun
     Given the host saves the game as "ms06-later"
     And the host hosts the saved game "ms06-later"
     When client A rejoins
+    And client A holds the host's sphere of every sun
     And the peers wait 30 seconds
     And every peer reports its suns as "again"
     And every peer takes a screenshot named "ms06-again"
