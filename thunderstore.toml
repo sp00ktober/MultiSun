@@ -11,8 +11,7 @@ containsNsfwContent = false
 [package.dependencies]
 xiaoye97-BepInEx = "5.4.17"
 sp00ktober-ShaderLoader = "0.2.0"
-# Raise to the Titan Worlds release that lets a mod provide the suns (after 1.1.3) before the upload.
-TomSunSoya-TitanWorlds = "1.1.3"
+TomSunSoya-TitanWorlds = "1.2.0"
 
 [build]
 icon = "./icon.png"

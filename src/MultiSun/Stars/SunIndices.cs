@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TitanWorlds.Api;
 
 namespace MultiSun.Stars;
 
@@ -6,7 +7,7 @@ namespace MultiSun.Stars;
 internal static class SunIndices
 {
     public const int Revision = 1; // raise when FirstIndices or the member order changes
-    public const int MaxStars = 255; // the game's pose buffers hold astro ids below 25600 (SunIndicesTests)
+    public static int MaxStars => StarCapacity.MaxStars; // never cached: a capacity mod may raise it after our Awake
 
     // First galaxy index of each system's suns, systems in the given order; fitting = leading systems that stay within
     // MaxStars.

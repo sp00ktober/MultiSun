@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MultiSun.Stars;
 using MultiSun.Suns;
 using MultiSun.Tests.Support;
+using TitanWorlds.Api;
 
 namespace MultiSun.Tests.Stars;
 
@@ -112,6 +113,21 @@ public class StarAppenderTests
         var failure = Check.ThrowsException<InvalidOperationException>(() => StarAppender.Append(galaxy, source, source.HostIds, 0));
         StringAssert.Contains(failure.Message, $"at most {SunIndices.MaxStars} fit");
         Check.AreEqual(SunIndices.MaxStars - 3, galaxy.starCount);
+    }
+
+    // 255 stars end at astro id 25599 of the game's 25700; past them the appender grows the table.
+    [TestMethod]
+    public void ARaisedLimitFitsMoreSuns()
+    {
+        var galaxy = PlainGalaxy.Of(StarCapacity.Default);
+        var source = new FakeSunSource();
+        source.Systems.Add(PlainGalaxy.SystemOf(galaxy, 2, 2));
+        source.Systems.Add(PlainGalaxy.SystemOf(galaxy, StarCapacity.Default, 4));
+        StarLimit.During(StarCapacity.Default + 6, () => StarAppender.Append(galaxy, source, source.HostIds, 0));
+
+        Check.AreEqual(StarCapacity.Default + 6, galaxy.starCount);
+        Check.AreEqual(StarCapacity.Default + 3, SunRegistry.Systems[1].Suns[0].id);
+        Check.AreEqual((galaxy.starCount + 1) * 100, galaxy.astrosData.Length);
     }
 
     [TestMethod]

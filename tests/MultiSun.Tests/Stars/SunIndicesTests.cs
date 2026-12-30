@@ -4,7 +4,7 @@ using HarmonyLib;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MultiSun.Stars;
 using MultiSun.Tests.Support;
-using TitanWorlds.Validation;
+using TitanWorlds.Api;
 
 namespace MultiSun.Tests.Stars;
 
@@ -27,13 +27,13 @@ public class SunIndicesTests
 
     // Star id n has astro ids n * 100 .. n * 100 + 99; the game's pose buffers end below their length.
     [TestMethod]
-    public void MaxStarsFitsTheGamesPoseBuffers()
+    public void TheDefaultLimitFitsTheGamesPoseBuffers()
     {
         var lengths = IlReader.Read(AccessTools.Method(typeof(SectorModel), nameof(SectorModel.CreateGalaxyAstroBuffer)))
             .Where(instruction => instruction.opcode == OpCodes.Ldc_I4).Select(instruction => (int)instruction.operand).Distinct().ToList();
         CollectionAssert.AreEqual(new[] { 25600 }, lengths);
-        Check.AreEqual(lengths[0] / 100 - 1, SunIndices.MaxStars);
-        Check.AreEqual(GalaxyValidator.MaximumSupportedStars, SunIndices.MaxStars);
+        Check.AreEqual(lengths[0] / 100 - 1, StarCapacity.Default);
+        Check.AreEqual(StarCapacity.Default, SunIndices.MaxStars);
     }
 
     [TestMethod]

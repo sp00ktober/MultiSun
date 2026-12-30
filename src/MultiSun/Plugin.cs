@@ -10,7 +10,7 @@ namespace MultiSun;
 
 // Several suns per star system: each a real star with its own light, Dyson sphere and Dark Fog hives.
 [BepInPlugin(Guid, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-[BepInDependency(TitanWorldsGuid)]
+[BepInDependency(TitanWorldsGuid, "1.2.0")] // the first with StarCapacity
 [BepInDependency(ShaderLoader.Plugin.Guid)]
 [BepInDependency(NebulaGuid, BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BaseUnityPlugin
