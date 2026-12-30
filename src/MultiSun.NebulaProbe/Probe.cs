@@ -1,5 +1,7 @@
 using System;
 using System.Globalization;
+using System.Linq;
+using MultiSun.Nebula;
 using static MultiSun.NebulaProbe.Numbers;
 
 namespace MultiSun.NebulaProbe;
@@ -9,7 +11,7 @@ namespace MultiSun.NebulaProbe;
 public static class Probe
 {
     // The verbs and their arguments (the text after the verb, separated by spaces):
-    //   report | shape | suns | rig | power
+    //   report | shape | suns | held | rig | power
     //   launch SLOT ORBIT COUNT | plain COUNT | design SLOT
     //   silo PLANET SILO SLOT | ejector EJECTOR SLOT ORBIT | build ejector|silo EAST
     //   start darkfog|peace DENSITY PROFILE | lobby darkfog|peace DENSITY PROFILE | generation
@@ -25,6 +27,7 @@ public static class Probe
                 "report" => SystemReport.Report(),
                 "shape" => SystemReport.Shape(),
                 "suns" => BirthSystem.Get().Suns.Count.ToString(CultureInfo.InvariantCulture),
+                "held" => BirthSystem.Get().Suns.Count(sun => SphereLoading.Holds(sun.index)).ToString(CultureInfo.InvariantCulture),
                 "rig" => SailBullets.Rig(),
                 "launch" => SailBullets.Launch(ParseInt(words[0]), ParseInt(words[1]), ParseInt(words[2])),
                 "plain" => SailBullets.LaunchPlain(ParseInt(words[0])),

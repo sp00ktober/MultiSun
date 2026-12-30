@@ -29,6 +29,8 @@ internal static class SphereLoading
         ExportTicks.Clear();
     }
 
+    internal static bool Holds(int starIndex) => Loaded.Contains(starIndex);
+
     // The host's tick for the sphere of starIndex, which arrives next (SphereTickPacket).
     internal static void ExpectTick(int starIndex, long tick) => ExportTicks[starIndex] = tick;
 
