@@ -34,12 +34,16 @@ public sealed class Report(string text)
         .. SunLines.Select(line => string.Join(' ', line.Split(' ').Where(word => SharedFields.Any(field => word.StartsWith(field, StringComparison.Ordinal)) || int.TryParse(word, out _))))
     ];
 
-    // The progress and the distance of the end from the star of each sail in flight to the star, from its "detail" line.
-    public IReadOnlyList<(double Progress, double End)> Sails(string starIndex) =>
+    // The progress, the distance of the end from the star and the launch tick of each sail in flight to the star, from its
+    // "detail" line.
+    public IReadOnlyList<(double Progress, double End, int Launched)> Sails(string starIndex) =>
     [
         .. Lines.Select(line => line.Split(' ')).First(words => words[0] == "detail" && words[1] == starIndex).Skip(2).Where(word => word.Contains(':'))
-            .Select(word => word.Split(':')).Select(pair => (Number(pair[0]), Number(pair[1])))
+            .Select(word => word.Split(':')).Select(part => (Number(part[0]), Number(part[1]), Integer(part[2])))
     ];
+
+    // The host's tick of the star's sphere that this client received.
+    public int ExportTick(string starIndex) => Integer(Lines.Select(line => line.Split(' ')).First(words => words[0] == "export" && words[1] == starIndex)[2]);
 
     // The value of `name=` in a line.
     public static string Field(string line, string name) =>

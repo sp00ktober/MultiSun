@@ -12,7 +12,7 @@ public static class Probe
 {
     // The verbs and their arguments (the text after the verb, separated by spaces):
     //   report | shape | suns | held | rig | power
-    //   launch SLOT ORBIT COUNT | plain COUNT | design SLOT
+    //   launch SLOT ORBIT COUNT | stream SLOT ORBIT | stream | plain COUNT | design SLOT
     //   silo PLANET SILO SLOT | ejector EJECTOR SLOT ORBIT | build ejector|silo EAST
     //   start darkfog|peace DENSITY PROFILE | lobby darkfog|peace DENSITY PROFILE | generation
     public static string Run(string verb, string args)
@@ -30,6 +30,7 @@ public static class Probe
                 "held" => BirthSystem.Get().Suns.Count(sun => SphereLoading.Holds(sun.index)).ToString(CultureInfo.InvariantCulture),
                 "rig" => SailBullets.Rig(),
                 "launch" => SailBullets.Launch(ParseInt(words[0]), ParseInt(words[1]), ParseInt(words[2])),
+                "stream" => words.Length == 0 ? SailStream.Stop() : SailStream.Start(ParseInt(words[0]), ParseInt(words[1])),
                 "plain" => SailBullets.LaunchPlain(ParseInt(words[0])),
                 "design" => SphereDesigner.Design(ParseInt(words[0])),
                 "power" => Launchers.Power(),
