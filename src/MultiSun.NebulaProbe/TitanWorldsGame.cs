@@ -24,9 +24,8 @@ internal static class TitanWorldsGame
         var (frozen, original) = Settings(profile, darkFog, density);
         var setup = Activator.CreateInstance(Nested("Setup"));
         var descriptor = Preview(frozen, original, setup);
-        var selection = Activator.CreateInstance(Nested("Selection"), Any, null, new[] { frozen, null, false }, null);
         var selections = Field(Hooks, null, "Selections");
-        Method(selections.GetType(), "Add").Invoke(selections, new[] { descriptor, selection });
+        Method(selections.GetType(), "Add").Invoke(selections, new[] { descriptor, Selection(frozen) });
         DSPGame.StartGameSkipPrologue(descriptor);
         return "starting";
     }
@@ -102,6 +101,13 @@ internal static class TitanWorldsGame
         panelStart?.SetValue(setup, Method(typeof(TitanWorldsGame), nameof(Returning))
             .MakeGenericMethod(panelStart.FieldType.GetGenericArguments()[0]).Invoke(null, new[] { frozen }));
         return (GameDesc)Field(setup.GetType(), setup, "PreviewDescriptor");
+    }
+
+    // new Selection(frozen), its optional parameters at their defaults.
+    private static object Selection(object frozen)
+    {
+        var constructor = Nested("Selection").GetConstructors(Any).Single(candidate => !candidate.IsStatic);
+        return constructor.Invoke(constructor.GetParameters().Select((parameter, index) => index == 0 ? frozen : parameter.DefaultValue).ToArray());
     }
 
     private static Func<T> Returning<T>(T value) => () => value;
