@@ -20,7 +20,7 @@ outdir = "./dist/package"
 
 [[build.copy]]
 source = "./dist/MultiSun"
-target = "./plugins"
+target = "./plugins/MultiSun"
 
 [[build.copy]]
 source = "./LICENSE"
