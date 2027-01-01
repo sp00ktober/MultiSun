@@ -55,7 +55,7 @@ remove the mod.
 - The galaxy preview of the new-game screen has no suns.
 - Models whose shaders ShaderLoader could not build, and that are not among the game's shaders MultiSun keeps, are lit by
   the first sun only. The extra suns light the terrain only when all its shaders were built. Details in
-  [docs/lighting.md](docs/lighting.md).
+  [docs/lighting.md].
 - In White Mode (blueprint mode) the local planet has one sun, the camera light.
 - A sun without room for its hive orbits gets no hives; the log says so.
 - In the starmap a sun is not clickable: hovering it selects the host.
@@ -71,15 +71,15 @@ game's reference assemblies from NuGet.
 - `scripts/build.sh` builds the plugins. The tests of `tests/MultiSun.Tests` read the game's and Nebula's assemblies, so
   they need `GameDir`; they check the patch sites against the game's and Nebula's IL, the edit sets, and the maths.
 - `scripts/lint.sh` runs the checks CI runs. `scripts/package.sh` packs the mod for Thunderstore into `dist/package`.
-- `scripts/scenarios.sh` runs the multiplayer scenarios on real game instances, see [docs/scenarios.md](docs/scenarios.md).
+- `scripts/scenarios.sh` runs the multiplayer scenarios on real game instances, see [docs/scenarios.md].
 
 | Document | What it holds |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | Words, folders, the registry, the order within a tick |
-| [docs/lighting.md](docs/lighting.md) | One light per sun, layers, kept shaders, how materials are reached |
-| [docs/shader-edits.md](docs/shader-edits.md) | The edit sets and the rules for combining suns in a shader |
-| [docs/dark-fog.md](docs/dark-fog.md) | The game's hive reads that MultiSun rewrites, and those it leaves |
-| [docs/scenarios.md](docs/scenarios.md) | The multiplayer scenarios and what they need |
+| [docs/architecture.md] | Words, folders, the registry, the order within a tick |
+| [docs/lighting.md] | One light per sun, layers, kept shaders, how materials are reached |
+| [docs/shader-edits.md] | The edit sets and the rules for combining suns in a shader |
+| [docs/dark-fog.md] | The game's hive reads that MultiSun rewrites, and those it leaves |
+| [docs/scenarios.md] | The multiplayer scenarios and what they need |
 
 ## Licence
 GPL-3.0, as ShaderLoader and Nebula, which MultiSun links against.
@@ -88,3 +88,9 @@ GPL-3.0, as ShaderLoader and Nebula, which MultiSun links against.
 - [Titan Worlds](https://github.com/TomSunSoya/TitanWorlds) by TomSunSoya generates the systems and moves their stars; MIT.
 - [ShaderLoader](https://github.com/sp00ktober/ShaderLoader) builds the edited shaders.
 - [Nebula](https://github.com/NebulaModTeam/nebula) by the Nebula team is the multiplayer mod MultiSun.Nebula extends.
+
+[docs/lighting.md]: https://github.com/sp00ktober/MultiSun/blob/main/docs/lighting.md
+[docs/scenarios.md]: https://github.com/sp00ktober/MultiSun/blob/main/docs/scenarios.md
+[docs/architecture.md]: https://github.com/sp00ktober/MultiSun/blob/main/docs/architecture.md
+[docs/shader-edits.md]: https://github.com/sp00ktober/MultiSun/blob/main/docs/shader-edits.md
+[docs/dark-fog.md]: https://github.com/sp00ktober/MultiSun/blob/main/docs/dark-fog.md
